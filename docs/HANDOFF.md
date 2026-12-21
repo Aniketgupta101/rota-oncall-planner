@@ -4,8 +4,8 @@ Read this first if you are picking this project up from another agent, another
 IDE, or after a context limit. It tells you where things stand, what to read,
 and what to do next. Keep it accurate — update it whenever you stop working.
 
-**Status as of 2026-12-21:** Phase 1 partly done, Phase 2 (rota engine) in progress.
-**Next concrete action:** write `packages/rota-engine/src/constraints.ts`.
+**Status as of 2026-12-21:** Phase 2 (rota engine) is **complete and tested**. Phase 1 is half done: the workspace exists, the Hono + tRPC server does not.
+**Next concrete action:** build `apps/api` — Hono server, `/health`, tRPC mounted at `/trpc`, exported `AppRouter` type. See `../rota-docs/02-phase-1-monorepo-api.md`.
 
 ---
 
@@ -31,17 +31,22 @@ Do **not** load the whole `rota-docs` folder at once. One phase file at a time.
 - Workspace is configured: `apps/*` and `packages/*`.
 - `tsconfig.base.json` is strict, including `noUncheckedIndexedAccess`. Expect to
   handle `T | undefined` on array indexing; that is deliberate, do not loosen it.
-- The engine package has `types.ts`, `time.ts` and `slots.ts` written. Nothing is
-  tested yet.
+- **The rota engine is finished.** `packages/rota-engine` holds the whole
+  scheduling and fairness model: slot building, hard constraints, weighted
+  scoring, greedy assignment with a `Reason` per shift, the fairness report and
+  the swap impact preview. Verified 2026-12-21: `bun test` → 40 pass / 0 fail,
+  `bunx tsc --noEmit` → clean. Read `docs/PROGRESS.md` section 6, especially
+  "The night-shift finding", before changing the cost function.
 - Dependency versions in PROGRESS section 5 were checked against npm on
   2026-12-21. Re-check before adding anything new; do not install from memory.
 
 ## 3. What is NOT true yet
 
 - No Hono server, no tRPC router, no database, no auth, no web app, no mobile app.
-- No tests have been run. Nothing in this repo has been proven to work.
-- Nothing is deployed. No `.env.example` yet.
-- No commits have been made.
+- No holiday fetching yet. The engine takes holidays as an argument; the service
+  that calls Nager.Date and caches results belongs in the API, not the engine.
+- Nothing is deployed. No `.env.example` yet. No git remote.
+- `packages/shared` is scaffolded but empty.
 
 ---
 

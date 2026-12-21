@@ -4,7 +4,7 @@ Living record of what is built, what was decided and why, and what comes next.
 Update this file at the end of every working step, before committing.
 
 Last updated: 2026-12-21
-Current phase: **Phase 2 — rota engine (in progress)**
+Current phase: **Phase 2 complete. Next: Phase 1 finish — Hono + tRPC API skeleton.**
 
 ---
 
@@ -45,8 +45,8 @@ goes to ASSUMPTIONS.md under "Not done" with a plan.
 | # | Phase | Status | Notes |
 | --- | --- | --- | --- |
 | 0 | Prep: Bun, versions, repo skeleton | **done** | Bun 1.5.0 installed via npm -g |
-| 1 | Monorepo + API skeleton | **in progress** | workspace + tsconfig done; Hono/tRPC not yet |
-| 2 | Rota engine (`packages/rota-engine`) | **in progress** | types, time, slots done |
+| 1 | Monorepo + API skeleton | **in progress** | workspace, tsconfig, bun.lock done; Hono/tRPC **next** |
+| 2 | Rota engine (`packages/rota-engine`) | **done** | 40 tests pass, typecheck clean |
 | 3 | Persistence, members, seed | not started | Drizzle + Neon Postgres |
 | 3.5 | Deploy thin slice early | not started | catch hosting problems before hour 8 |
 | 4 | Auth and roles | not started | Better Auth inside the Hono API |
@@ -75,6 +75,10 @@ Every row here must end up in `ASSUMPTIONS.md` with its one-line why.
 | D9 | Holidays are keyed by the member's **local** calendar date, not the UTC date | a shift at 23:00 UTC can be the next day in Asia/Kolkata | 2 |
 | D10 | Slots are built from real day boundaries in the reference zone, splitting actual elapsed ms | a DST day is 23 or 25 hours, not 24 | 2 |
 | D11 | Cost weights are explicit and exported (`defaultWeights`) | makes the "why this person" explanation auditable and testable | 2 |
+| D12 | The night term scores **nights already carried**, not a flat penalty per night slot | see "The night-shift finding" below — a flat penalty skewed total shifts badly | 2 |
+| D13 | Unfillable slots are left **open with a reason**, never force-filled | the brief asks us to be honest about coverage; a silent rule break destroys trust | 2 |
+| D14 | Fairness is a weighted **spread score** (max − min on shifts, weekends, nights) | one number the UI can show as "how fair is this rota"; degrades gracefully where a rule would not | 2 |
+| D15 | Swap preview recomputes fairness on a **copy** and returns before/after | the API must own this; clients only display it | 2 |
 
 ### Still to decide
 - Holiday API gap handling: fallback source vs lead-entered manual list (Phase 3).
@@ -106,12 +110,15 @@ rota/
 | `src/types.ts` | Member, Slot, Assignment, Reason, FairnessReport, weights | done |
 | `src/time.ts` | local date/hour, per-country weekend, night check, holiday index | done |
 | `src/slots.ts` | month slot builder, DST-safe | done |
-| `src/constraints.ts` | hard rules: holiday, double-booking, consecutive cap | **next** |
-| `src/scoring.ts` | weighted cost + breakdown | to do |
-| `src/assign.ts` | hardest-slot-first greedy, stable tie-break, reasons | to do |
-| `src/fairness.ts` | per-member load, spread score | to do |
-| `src/swap.ts` | hypothetical swap impact, before/after | to do |
-| `src/index.ts` | public surface | to do |
+| `src/constraints.ts` | hard rules: holiday, double-booking, consecutive cap | done |
+| `src/scoring.ts` | weighted cost + breakdown | done |
+| `src/assign.ts` | hardest-slot-first greedy, stable tie-break, reasons | done |
+| `src/fairness.ts` | per-member load, spread score | done |
+| `src/swap.ts` | hypothetical swap impact, before/after | done |
+| `src/index.ts` | public surface | done |
+| `test/*.test.ts` | 40 tests: time, slots/DST, assignment, swaps | done |
+
+Verified on 2026-12-21: `bun test` → **40 pass, 0 fail**; `bunx tsc --noEmit` → clean.
 
 ---
 
@@ -155,6 +162,28 @@ own local public holiday · already assigned to an overlapping slot · consecuti
 
 ### Soft goals (the cost function)
 total shifts · weekend shifts · holiday shifts · night shifts · rest shortfall since last shift.
+
+### The night-shift finding (important, and it shaped the design)
+
+With `shiftsPerDay: 1` and a UTC day boundary, **every member's local start hour
+is the same all month**: 05:30 in Kolkata, 04:00 in Dubai, 03:00 in Riyadh,
+01:00 in Berlin, 19:00 in New York. Four of the five are therefore permanently
+"night", and the US member never is.
+
+The first version of the cost function charged `(nightsSoFar + 1) × weight` on
+every night slot. Because night-ness is structural rather than occasional, that
+penalty compounded and pushed work onto the one member it never applied to:
+shifts came out 8 / 6 / 6 / 6 / 5 instead of an even 7 / 6 / 6 / 6 / 6.
+
+Fix: the night term now scores only **nights already carried**, so it balances
+night load between the people who can actually get a night shift, without
+distorting the total. Measured after the fix: 7 / 6 / 6 / 6 / 6, spread = 1,
+which is optimal for 31 days across 5 people.
+
+Consequence worth stating in ASSUMPTIONS.md: with a single 24-hour block the
+quiet-hours goal can only be **balanced, not avoided**. Genuinely avoiding 3 am
+pages needs either a different reference timezone or follow-the-sun split
+shifts — the latter goes under "Not done" with a plan.
 
 ### Why fairness is a score, not a rule
 A rule would make slots unfillable in a small team. A score degrades gracefully
