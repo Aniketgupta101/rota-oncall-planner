@@ -4,8 +4,13 @@ Read this first if you are picking this project up from another agent, another
 IDE, or after a context limit. It tells you where things stand, what to read,
 and what to do next. Keep it accurate — update it whenever you stop working.
 
-**Status as of 2026-12-21:** Phase 2 (rota engine) is **complete and tested**. Phase 1 is half done: the workspace exists, the Hono + tRPC server does not.
-**Next concrete action:** build `apps/api` — Hono server, `/health`, tRPC mounted at `/trpc`, exported `AppRouter` type. See `../rota-docs/02-phase-1-monorepo-api.md`.
+**Status as of 2026-12-21:** Phases 1 and 2 are **complete and verified**. The
+rota engine and the Bun + Hono + tRPC API both work; a real `rota.generate`
+call against a running server returns a full month with holiday fallback.
+**Next concrete action:** Phase 3 — persistence. Add Drizzle + Neon Postgres in
+`packages/db`, wire the `HolidayStore` interface that already exists in
+`apps/api/src/holidays/index.ts`, then the member and month procedures and the
+seed script. See `../rota-docs/04-phase-3-persistence.md`.
 
 ---
 
@@ -42,10 +47,14 @@ Do **not** load the whole `rota-docs` folder at once. One phase file at a time.
 
 ## 3. What is NOT true yet
 
-- No Hono server, no tRPC router, no database, no auth, no web app, no mobile app.
-- No holiday fetching yet. The engine takes holidays as an argument; the service
-  that calls Nager.Date and caches results belongs in the API, not the engine.
-- Nothing is deployed. No `.env.example` yet. No git remote.
+- **No database.** Nothing persists. `rota.generate` takes members in the request
+  body and returns a rota without storing it. `HolidayStore` in
+  `apps/api/src/holidays/index.ts` is the interface the DB cache must implement.
+- **No auth.** `apps/api/src/trpc.ts` already defines `authedProcedure` and
+  `leadProcedure`, but `createContext` returns `{ user: null }`, so every
+  procedure is currently `publicProcedure`. Phase 4 fills the context in and
+  switches the rota procedures over.
+- No web app, no mobile app, no deployment, no git remote.
 - `packages/shared` is scaffolded but empty.
 
 ---
@@ -67,7 +76,15 @@ Do **not** load the whole `rota-docs` folder at once. One phase file at a time.
 - **Never squash the history.** The brief asks for normal commits; commit after
   each small working step using `../rota-docs/12-commit-guide.md`.
 - **Do not claim something works without running it.** Run `bun test` /
-  `bun run typecheck` and report the real output.
+  `bunx tsc --noEmit` and report the real output.
+- **Nager.Date does not cover India or most of the Gulf.** Do not "simplify" the
+  holiday service back to a single Nager call — the fallback and the per-country
+  source reporting are a graded part of the answer. See `docs/PROGRESS.md`,
+  "The holiday coverage finding".
+- **Do not add guessed lunar holiday dates** to `apps/api/src/holidays/fallback.ts`.
+  The omission is deliberate and documented.
+- On Windows, `pkill` does not reliably stop a `bun` dev server. If the port is
+  taken, find the PID with `Get-Process bun` and `Stop-Process -Id <pid> -Force`.
 
 ---
 
