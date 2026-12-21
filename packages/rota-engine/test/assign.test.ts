@@ -104,3 +104,28 @@ describe('generateRota', () => {
     expect(unfair.assignments.some((a) => a.memberId === 'm1')).toBe(false);
   });
 });
+
+describe('fairness scoring', () => {
+  test('night spread ignores members who can never receive a night shift', () => {
+    const rota = generateRota({ config: march, members: team, holidays: [] });
+    const us = rota.fairness.perMember.find((m) => m.memberName === 'Dana Whitfield');
+    const berlin = rota.fairness.perMember.find((m) => m.memberName === 'Lena Fischer');
+
+    // At a UTC day boundary the New York member never starts at night, so the
+    // raw max-minus-min would be their 0 against everyone else's count.
+    expect(us?.nightShifts).toBe(0);
+    expect(berlin?.nightShifts).toBeGreaterThan(0);
+    expect(rota.fairness.nightSpread).toBeLessThan(berlin?.nightShifts ?? 0);
+  });
+
+  test('the headline score stays low for an evenly shared month', () => {
+    const rota = generateRota({ config: march, members: team, holidays: [] });
+    expect(rota.fairness.spreadScore).toBeLessThanOrEqual(5);
+  });
+
+  test('reasons describe the moment the slot was decided, not the calendar day', () => {
+    const rota = generateRota({ config: march, members: team, holidays: [] });
+    const assigned = rota.assignments.filter((a) => a.memberId !== null);
+    expect(assigned.some((a) => a.reason.summary.includes('when this day was decided'))).toBe(true);
+  });
+});

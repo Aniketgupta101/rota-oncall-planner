@@ -1,5 +1,6 @@
 import type { Assignment, FairnessReport, Member, MemberLoad, Slot } from './types.ts';
 import { slotHours } from './slots.ts';
+import { isNightFor, isWeekendFor } from './time.ts';
 
 /** Relative importance of each spread when reducing fairness to one number. */
 const spreadWeights = { shifts: 1, weekend: 1.5, night: 1.5 } as const;
@@ -43,9 +44,29 @@ export function buildFairnessReport(
   }
 
   const perMember = [...loads.values()].sort((a, b) => a.memberName.localeCompare(b.memberName));
+  const active = members.filter((m) => m.active);
+
+  // A spread is only meaningful across people who could receive that kind of
+  // shift at all. At a UTC day boundary a member in New York can never be given
+  // a night slot, so counting them in the night spread would report a permanent
+  // unfairness that no rota could fix.
+  const canWork = (eligible: (m: Member, startUtc: string) => boolean) =>
+    new Set(
+      active
+        .filter((m) => slots.some((s) => eligible(m, s.startUtc)))
+        .map((m) => m.id),
+    );
+
+  const weekendCapable = canWork(isWeekendFor);
+  const nightCapable = canWork(isNightFor);
+
   const shiftSpread = spread(perMember.map((l) => l.shifts));
-  const weekendSpread = spread(perMember.map((l) => l.weekendShifts));
-  const nightSpread = spread(perMember.map((l) => l.nightShifts));
+  const weekendSpread = spread(
+    perMember.filter((l) => weekendCapable.has(l.memberId)).map((l) => l.weekendShifts),
+  );
+  const nightSpread = spread(
+    perMember.filter((l) => nightCapable.has(l.memberId)).map((l) => l.nightShifts),
+  );
 
   return {
     perMember: perMember.map((l) => ({ ...l, hours: Math.round(l.hours * 100) / 100 })),

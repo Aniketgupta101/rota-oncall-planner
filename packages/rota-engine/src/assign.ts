@@ -185,12 +185,18 @@ function explain(
     parts.push(`lowest load score of ${rivals.length + 1} available`);
   }
 
-  parts.push(tally.shifts === 0 ? 'no shifts yet this month' : `${tally.shifts} so far`);
+  // Slots are filled hardest-first, not in date order, so these counts describe
+  // the moment this slot was decided rather than the state on this calendar day.
+  parts.push(
+    tally.shifts === 0
+      ? 'held no shifts when this day was decided'
+      : `held ${tally.shifts} shift${tally.shifts === 1 ? '' : 's'} when this day was decided`,
+  );
   if (weekend) {
     parts.push(
       tally.weekendShifts === 0
-        ? 'no weekend duty yet'
-        : `${tally.weekendShifts} weekend${tally.weekendShifts === 1 ? '' : 's'} so far`,
+        ? 'and no weekend duty'
+        : `including ${tally.weekendShifts} weekend${tally.weekendShifts === 1 ? '' : 's'}`,
     );
   }
   if (night) parts.push('starts in their night hours, so this was a penalty');
