@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { resolveHolidays } from '../src/modules/holidays/holiday.service.ts';
+import {
+  resolveHolidays,
+  type CachedHolidays,
+  type HolidaySource,
+} from '../src/modules/holidays/holiday.service.ts';
+import type { Holiday } from '@rota/engine';
 import { fallbackFor, hasFallback } from '../src/modules/holidays/fallback.data.ts';
 
 const realFetch = globalThis.fetch;
@@ -106,15 +111,11 @@ describe('resolveHolidays', () => {
       return Response.json([germanHoliday]);
     }) as typeof fetch;
 
-    const cache = new Map<string, { countryCode: string; date: string; name: string }[]>();
+    const cache = new Map<string, CachedHolidays>();
     const store = {
       read: async (c: string, y: number) => cache.get(`${c}:${y}`) ?? null,
-      write: async (
-        c: string,
-        y: number,
-        h: { countryCode: string; date: string; name: string }[],
-      ) => {
-        cache.set(`${c}:${y}`, h);
+      write: async (c: string, y: number, h: Holiday[], source: HolidaySource) => {
+        cache.set(`${c}:${y}`, { holidays: h, source });
       },
     };
 
@@ -123,6 +124,30 @@ describe('resolveHolidays', () => {
     await resolveHolidays(['DE'], 2026, { store });
     // Only the AvailableCountries lookup repeats; the holiday list is cached.
     expect(calls - afterFirst).toBeLessThan(afterFirst);
+  });
+});
+
+describe('the cache must not disguise where data came from', () => {
+  test('a cached fallback still reports itself as builtin, not nager', async () => {
+    mockNager({ supported: [] });
+
+    const cache = new Map<string, CachedHolidays>();
+    const store = {
+      read: async (c: string, y: number) => cache.get(`${c}:${y}`) ?? null,
+      write: async (c: string, y: number, h: Holiday[], source: HolidaySource) => {
+        cache.set(`${c}:${y}`, { holidays: h, source });
+      },
+    };
+
+    const first = await resolveHolidays(['IN'], 2026, { store });
+    expect(first.coverage[0]?.source).toBe('builtin');
+
+    // Second call is served from the cache. Reporting 'nager' here would drop
+    // the warning that India's dates are a fallback, which is the whole point.
+    const second = await resolveHolidays(['IN'], 2026, { store });
+    expect(second.coverage[0]?.source).toBe('builtin');
+    expect(second.coverage[0]?.note).toContain('does not cover');
+    expect(second.holidays).toEqual(first.holidays);
   });
 });
 

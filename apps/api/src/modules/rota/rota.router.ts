@@ -1,91 +1,77 @@
+import { TRPCError } from '@trpc/server';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { generateRota, previewSwap } from '@rota/engine';
-import type { Member } from '@rota/engine';
-import { publicProcedure, router } from '../../trpc/procedures.ts';
+import { ids, manualHoliday, member } from '@rota/db';
+import { authedProcedure, leadProcedure, memberProcedure, router } from '../../trpc/procedures.ts';
 import { resolveHolidays } from '../holidays/holiday.service.ts';
+import { coverageInput, manualHolidayInput, monthInput } from './rota.schemas.ts';
+import { generateAndStore, readMonth, readUpcomingForMember } from './rota.service.ts';
 
-const memberInput = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  countryCode: z.string().length(2),
-  timezone: z.string().min(1),
-  active: z.boolean().default(true),
-});
-
-const coverageInput = z.object({
-  year: z.number().int().min(2000).max(2100),
-  month: z.number().int().min(1).max(12),
-  referenceTimezone: z.string().min(1).default('UTC'),
-  shiftsPerDay: z.number().int().min(1).max(4).default(1),
-  maxConsecutiveDays: z.number().int().min(1).max(31).default(2),
-});
-
-const manualHolidayInput = z.object({
-  countryCode: z.string().length(2),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  name: z.string().min(1),
-});
-
-/**
- * Generation is exposed as a pure "preview" here: it takes members and coverage
- * and returns a rota without persisting. Phase 3 adds the stored equivalent on
- * top of the same engine call, so the logic stays in one place.
- */
 export const rotaRouter = router({
-  generate: publicProcedure
-    .input(
-      z.object({
-        config: coverageInput,
-        members: z.array(memberInput).min(1),
-        manualHolidays: z.array(manualHolidayInput).default([]),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const members: Member[] = input.members;
-      const { holidays, coverage } = await resolveHolidays(
-        members.map((m) => m.countryCode),
-        input.config.year,
-        { manual: input.manualHolidays },
-      );
+  /** The stored month, or null if it has not been generated yet. */
+  month: authedProcedure.input(monthInput).query(async ({ ctx, input }) => {
+    return readMonth(ctx.db, input.year, input.month);
+  }),
 
-      const rota = generateRota({ config: input.config, members, holidays });
-      return { rota, holidayCoverage: coverage };
-    }),
-
-  previewSwap: publicProcedure
-    .input(
-      z.object({
-        config: coverageInput,
-        members: z.array(memberInput).min(2),
-        slotAId: z.string().min(1),
-        slotBId: z.string().min(1),
-        manualHolidays: z.array(manualHolidayInput).default([]),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const members: Member[] = input.members;
-      const { holidays } = await resolveHolidays(
-        members.map((m) => m.countryCode),
-        input.config.year,
-        { manual: input.manualHolidays },
-      );
-
-      const rota = generateRota({ config: input.config, members, holidays });
-      return previewSwap({
-        config: input.config,
-        members,
-        slots: rota.slots,
-        assignments: rota.assignments,
-        holidays,
-        slotAId: input.slotAId,
-        slotBId: input.slotBId,
+  generate: leadProcedure.input(coverageInput).mutation(async ({ ctx, input }) => {
+    try {
+      const { monthId, rota, holidayCoverage } = await generateAndStore(ctx.db, input);
+      return {
+        monthId,
+        fairness: rota.fairness,
+        holidayCoverage,
+        assignments: rota.assignments.length,
+      };
+    } catch (error) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: error instanceof Error ? error.message : 'Could not generate the rota.',
       });
-    }),
+    }
+  }),
 
-  holidayCoverage: publicProcedure
-    .input(z.object({ countryCodes: z.array(z.string().length(2)).min(1), year: z.number().int() }))
-    .query(async ({ input }) => {
-      const { coverage } = await resolveHolidays(input.countryCodes, input.year);
-      return coverage;
+  myUpcomingShifts: memberProcedure.query(async ({ ctx }) => {
+    return readUpcomingForMember(ctx.db, ctx.user.memberId, new Date());
+  }),
+
+  /** What the lead needs to know about holiday data quality for this team. */
+  holidayCoverage: authedProcedure.input(monthInput).query(async ({ ctx, input }) => {
+    const rows = await ctx.db
+      .select({ countryCode: member.countryCode })
+      .from(member)
+      .where(eq(member.active, true));
+
+    const codes = [...new Set(rows.map((r) => r.countryCode))];
+    if (codes.length === 0) return [];
+
+    const { coverage } = await resolveHolidays(codes, input.year);
+    return coverage;
+  }),
+
+  listManualHolidays: authedProcedure.query(async ({ ctx }) => {
+    return ctx.db.select().from(manualHoliday);
+  }),
+
+  addManualHoliday: leadProcedure.input(manualHolidayInput).mutation(async ({ ctx, input }) => {
+    const [created] = await ctx.db
+      .insert(manualHoliday)
+      .values({ id: ids.manualHoliday(), ...input, createdBy: ctx.user.memberId })
+      .onConflictDoNothing()
+      .returning();
+
+    if (!created) {
+      throw new TRPCError({
+        code: 'CONFLICT',
+        message: 'That date is already recorded for this country.',
+      });
+    }
+    return created;
+  }),
+
+  removeManualHoliday: leadProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.delete(manualHoliday).where(eq(manualHoliday.id, input.id));
+      return { ok: true };
     }),
 });

@@ -111,12 +111,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -197,10 +193,7 @@
       "compositePrimaryKeys": {
         "holiday_cache_country_code_date_pk": {
           "name": "holiday_cache_country_code_date_pk",
-          "columns": [
-            "country_code",
-            "date"
-          ]
+          "columns": ["country_code", "date"]
         }
       },
       "uniqueConstraints": {},
@@ -278,12 +271,8 @@
           "name": "manual_holiday_created_by_member_id_fk",
           "tableFrom": "manual_holiday",
           "tableTo": "member",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -394,12 +383,8 @@
           "name": "member_user_id_user_id_fk",
           "tableFrom": "member",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -587,12 +572,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -602,9 +583,7 @@
         "session_token_unique": {
           "name": "session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -749,12 +728,8 @@
           "name": "shift_rota_month_id_rota_month_id_fk",
           "tableFrom": "shift",
           "tableTo": "rota_month",
-          "columnsFrom": [
-            "rota_month_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rota_month_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -762,12 +737,8 @@
           "name": "shift_member_id_member_id_fk",
           "tableFrom": "shift",
           "tableTo": "member",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -948,12 +919,8 @@
           "name": "swap_request_shift_a_id_shift_id_fk",
           "tableFrom": "swap_request",
           "tableTo": "shift",
-          "columnsFrom": [
-            "shift_a_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["shift_a_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -961,12 +928,8 @@
           "name": "swap_request_shift_b_id_shift_id_fk",
           "tableFrom": "swap_request",
           "tableTo": "shift",
-          "columnsFrom": [
-            "shift_b_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["shift_b_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -974,12 +937,8 @@
           "name": "swap_request_requester_id_member_id_fk",
           "tableFrom": "swap_request",
           "tableTo": "member",
-          "columnsFrom": [
-            "requester_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["requester_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -987,12 +946,8 @@
           "name": "swap_request_target_id_member_id_fk",
           "tableFrom": "swap_request",
           "tableTo": "member",
-          "columnsFrom": [
-            "target_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["target_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1060,9 +1015,7 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -1125,31 +1078,17 @@
     "public.holiday_source": {
       "name": "holiday_source",
       "schema": "public",
-      "values": [
-        "nager",
-        "builtin",
-        "manual",
-        "none"
-      ]
+      "values": ["nager", "builtin", "manual", "none"]
     },
     "public.member_role": {
       "name": "member_role",
       "schema": "public",
-      "values": [
-        "lead",
-        "engineer"
-      ]
+      "values": ["lead", "engineer"]
     },
     "public.swap_status": {
       "name": "swap_status",
       "schema": "public",
-      "values": [
-        "requested",
-        "accepted",
-        "rejected",
-        "cancelled",
-        "expired"
-      ]
+      "values": ["requested", "accepted", "rejected", "cancelled", "expired"]
     }
   },
   "schemas": {},

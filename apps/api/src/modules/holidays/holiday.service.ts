@@ -19,8 +19,18 @@ export type HolidayResult = {
 /** Rows the lead has entered by hand for a country and year. */
 export type ManualHoliday = Holiday;
 
+export type CachedHolidays = {
+  holidays: Holiday[];
+  /**
+   * The source the cached rows came from. Carried through the cache because a
+   * cache hit must not make built-in fallback data look like it came from the
+   * API: that would silently drop the warning the lead needs.
+   */
+  source: HolidaySource;
+};
+
 export type HolidayStore = {
-  read(countryCode: string, year: number): Promise<Holiday[] | null>;
+  read(countryCode: string, year: number): Promise<CachedHolidays | null>;
   write(
     countryCode: string,
     year: number,
@@ -58,8 +68,8 @@ export async function resolveHolidays(
     const cached = await options.store?.read(code, year);
 
     if (cached) {
-      holidays.push(...cached, ...manual);
-      coverage.push(describe(code, cached.length > 0 ? 'nager' : 'none', manual.length));
+      holidays.push(...cached.holidays, ...manual);
+      coverage.push(describe(code, cached.source, manual.length));
       continue;
     }
 
