@@ -4,7 +4,11 @@ Living record of what is built, what was decided and why, and what comes next.
 Update this file at the end of every working step, before committing.
 
 Last updated: 2026-12-21
-Current phase: **Phases 1 and 2 complete. Next: Phase 3 — persistence (Drizzle + Neon).**
+Current phase: **Phases 1 and 2 complete and hardened. Next: Phase 3 — persistence (Drizzle + Neon).**
+
+> **Honest status:** 2 of 9 phases are built. There is no database, no auth, no
+> web UI, no mobile app and nothing deployed. The engine and the API are solid
+> and tested; the rest of the assignment is not started.
 
 ---
 
@@ -122,7 +126,21 @@ rota/
 | `src/fairness.ts` | per-member load, spread score | done |
 | `src/swap.ts` | hypothetical swap impact, before/after | done |
 | `src/index.ts` | public surface | done |
-| `test/*.test.ts` | 43 tests: time, slots/DST, assignment, fairness, swaps | done |
+| `test/*.test.ts` | 55 tests, incl. 12 invariants over 400 randomised months | done |
+
+### What the invariant suite found
+
+Hand-written tests passed while three real defects sat underneath. A randomised
+suite asserting properties that must hold for *any* input caught all three:
+
+| Defect | How it showed | Fix |
+| --- | --- | --- |
+| Timezone conversions recomputed per pass | 400 cases took **72.9s**; 8 of 11 invariants timed out | `FactsTable` precomputes once per member/slot → **6.2s**, ~12× faster ([ADR 0008](adr/0008-precomputed-time-facts.md)) |
+| Slot edges drifted on fractional milliseconds | a DST month summed to `745.0000000000001` hours | block edges rounded to whole seconds; test now compares against real elapsed time |
+| Open slots kept a **stale** explanation | reason said "blocked by public holiday" when the real blocker was the consecutive cap | the retry pass's result is always kept, so notes reflect the final attempt ([ADR 0007](adr/0007-holiday-fallback-pass.md)) |
+
+Two tests that generate a second rota per case carry an explicit 30s timeout.
+Without it the suite failed 3 runs in 10 — a flaky suite is worse than none.
 
 ### API files
 | File | Purpose | Status |
