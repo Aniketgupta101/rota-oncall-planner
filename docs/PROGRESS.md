@@ -4,7 +4,7 @@ Living record of what is built, what was decided and why, and what comes next.
 Update this file at the end of every working step, before committing.
 
 Last updated: 2026-12-21
-Current phase: **Phase 2 complete. Next: Phase 1 finish — Hono + tRPC API skeleton.**
+Current phase: **Phases 1 and 2 complete. Next: Phase 3 — persistence (Drizzle + Neon).**
 
 ---
 
@@ -45,9 +45,9 @@ goes to ASSUMPTIONS.md under "Not done" with a plan.
 | # | Phase | Status | Notes |
 | --- | --- | --- | --- |
 | 0 | Prep: Bun, versions, repo skeleton | **done** | Bun 1.5.0 installed via npm -g |
-| 1 | Monorepo + API skeleton | **in progress** | workspace, tsconfig, bun.lock done; Hono/tRPC **next** |
+| 1 | Monorepo + API skeleton | **done** | Hono + tRPC live, `/health` and `rota.generate` verified against a running server |
 | 2 | Rota engine (`packages/rota-engine`) | **done** | 40 tests pass, typecheck clean |
-| 3 | Persistence, members, seed | not started | Drizzle + Neon Postgres |
+| 3 | Persistence, members, seed | **next** | Drizzle + Neon Postgres; `HolidayStore` interface already exists for the cache |
 | 3.5 | Deploy thin slice early | not started | catch hosting problems before hour 8 |
 | 4 | Auth and roles | not started | Better Auth inside the Hono API |
 | 5 | Web app | not started | design tokens first |
@@ -79,6 +79,12 @@ Every row here must end up in `ASSUMPTIONS.md` with its one-line why.
 | D13 | Unfillable slots are left **open with a reason**, never force-filled | the brief asks us to be honest about coverage; a silent rule break destroys trust | 2 |
 | D14 | Fairness is a weighted **spread score** (max − min on shifts, weekends, nights) | one number the UI can show as "how fair is this rota"; degrades gracefully where a rule would not | 2 |
 | D15 | Swap preview recomputes fairness on a **copy** and returns before/after | the API must own this; clients only display it | 2 |
+| D16 | **Nager.Date does not cover IN, AE, SA, QA, KW or OM.** Built-in fixed-date fallback + lead-entered manual dates, with the source reported per country | see "The holiday coverage finding" below; the brief's suggested API misses the exact regions it names | 1 |
+| D17 | The fallback holds **fixed-date national holidays only**; lunar holidays (Eid etc.) are deliberately omitted and flagged for the lead to enter | moon-sighting dates cannot be stated confidently a year ahead; inventing them would put wrong dates into a tool whose whole value is being right about dates | 1 |
+| D18 | Only Nager's `global: true` holidays are used | a Bavarian holiday is not a holiday in Berlin, and we store a country per member, not a state | 1 |
+| D19 | A holiday-API failure falls back rather than failing generation | a lead pressing Generate should get a rota with a flag, not an error page | 1 |
+| D20 | Spreads are measured only across members **capable** of that shift type | see "The night-shift finding"; otherwise the headline score is permanently wrong | 2 |
+| D21 | tRPC is mounted on Hono via `@hono/trpc-server` 0.4.2 | the maintained adapter; peer range covers Hono 5 and tRPC 11 | 1 |
 
 ### Still to decide
 - Holiday API gap handling: fallback source vs lead-entered manual list (Phase 3).
@@ -116,9 +122,24 @@ rota/
 | `src/fairness.ts` | per-member load, spread score | done |
 | `src/swap.ts` | hypothetical swap impact, before/after | done |
 | `src/index.ts` | public surface | done |
-| `test/*.test.ts` | 40 tests: time, slots/DST, assignment, swaps | done |
+| `test/*.test.ts` | 43 tests: time, slots/DST, assignment, fairness, swaps | done |
 
-Verified on 2026-12-21: `bun test` → **40 pass, 0 fail**; `bunx tsc --noEmit` → clean.
+### API files
+| File | Purpose | Status |
+| --- | --- | --- |
+| `src/env.ts` | Zod-validated env, fails fast | done |
+| `src/trpc.ts` | context + `public` / `authed` / `lead` procedures | done (auth filled in phase 4) |
+| `src/holidays/nager.ts` | Nager.Date client, global-only filter | done |
+| `src/holidays/fallback.ts` | fixed-date list for uncovered countries | done |
+| `src/holidays/index.ts` | source resolution, manual merge, cache hook | done |
+| `src/routers/rota.ts` | `generate`, `previewSwap`, `holidayCoverage` | done |
+| `src/index.ts` | Hono server, CORS, tRPC mount | done |
+| `test/holidays.test.ts` | 15 tests, fetch mocked | done |
+
+Verified on 2026-12-21: `bun test` → **58 pass, 0 fail** across 5 files;
+`bunx tsc --noEmit` → clean in both packages; a real `rota.generate` call
+against a running server returned a full March 2026 rota with
+`spreadScore 4`, `openSlots 0`.
 
 ---
 
@@ -162,6 +183,32 @@ own local public holiday · already assigned to an overlapping slot · consecuti
 
 ### Soft goals (the cost function)
 total shifts · weekend shifts · holiday shifts · night shifts · rest shortfall since last shift.
+
+### The holiday coverage finding (this is the brief's hidden test)
+
+Checked against `https://date.nager.at/api/v3/AvailableCountries` on 2026-12-21:
+it lists **204 countries but not India, the UAE, Saudi Arabia, Qatar, Kuwait or
+Oman**. Bahrain is covered; Germany, the US and the UK are covered.
+
+The brief says the team sits in "India, the Gulf, Europe and the US" and then
+suggests Nager.Date. Two of those four regions are not covered. The line
+*"if your chosen API does not cover a member's country, handle it in a way you
+can defend and note it in ASSUMPTIONS.md"* is clearly pointed at exactly this.
+
+How it is handled, in `apps/api/src/holidays/`:
+
+1. Ask Nager which countries it supports (cached per run).
+2. Supported → fetch, keep only `global: true` public holidays.
+3. Unsupported, or the fetch fails → built-in fixed-date national list.
+4. The lead's manually entered dates are merged on top.
+5. **Every country reports its source** (`nager` | `builtin` | `manual` | `none`)
+   with a human-readable note, so the web UI can flag which countries the lead
+   still needs to top up instead of quietly pretending coverage is complete.
+
+The built-in list deliberately contains no Eid, Ramadan or Islamic New Year
+dates. Those follow the lunar calendar and are confirmed by local moon sighting
+only weeks ahead. Guessing them would be worse than admitting the gap, so the
+gap is surfaced in the UI and the lead fills it for the month being planned.
 
 ### The night-shift finding (important, and it shaped the design)
 
