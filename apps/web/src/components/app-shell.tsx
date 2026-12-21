@@ -30,8 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <nav className="flex items-center gap-0.5" aria-label="Main">
             {nav.map((item) => {
-              const active =
-                item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+              const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
@@ -49,9 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-[12px] text-ink-faint sm:inline">
-              {viewerTimeZone()}
-            </span>
+            <span className="hidden text-[12px] text-ink-faint sm:inline">{viewerTimeZone()}</span>
             {session?.user ? (
               <>
                 <span className="text-[13px] text-ink-muted">{session.user.email}</span>

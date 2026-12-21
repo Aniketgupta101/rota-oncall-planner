@@ -34,16 +34,17 @@ export function Button({
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cx('rounded-[10px] border border-line bg-surface', className)}
-      {...rest}
-    >
+    <div className={cx('rounded-[10px] border border-line bg-surface', className)} {...rest}>
       {children}
     </div>
   );
 }
 
-export function CardHeader({ title, description, action }: {
+export function CardHeader({
+  title,
+  description,
+  action,
+}: {
   title: string;
   description?: string;
   action?: ReactNode;
@@ -107,7 +108,11 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ title, detail, onRetry }: {
+export function ErrorState({
+  title,
+  detail,
+  onRetry,
+}: {
   title: string;
   detail?: string;
   onRetry?: () => void;

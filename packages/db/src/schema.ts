@@ -1,4 +1,5 @@
 import { relations, sql } from 'drizzle-orm';
+import type { Reason } from '@rota/engine';
 import {
   boolean,
   index,
@@ -12,6 +13,14 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+
+/** What the requester was shown before sending, kept so a decision can be audited. */
+export type SwapImpactSnapshot = {
+  spreadChange: number;
+  coverageChange: number;
+  allowed: boolean;
+  violations: { slotId: string; memberName: string; rule: string }[];
+};
 
 export const memberRole = pgEnum('member_role', ['lead', 'engineer']);
 export const swapStatus = pgEnum('swap_status', [
@@ -143,7 +152,9 @@ export const shift = pgTable(
     endUtc: timestamp('end_utc', { withTimezone: true }).notNull(),
     /** Null means the slot could not be covered; the reason says why. */
     memberId: text('member_id').references(() => member.id, { onDelete: 'set null' }),
-    reason: jsonb('reason').notNull(),
+    // Typed so the engine's explanation reaches the clients intact. Leaving
+    // jsonb untyped would surface as `unknown` in every consumer.
+    reason: jsonb('reason').$type<Reason>().notNull(),
     isWeekendForAssignee: boolean('is_weekend_for_assignee').notNull().default(false),
     isHolidayForAssignee: boolean('is_holiday_for_assignee').notNull().default(false),
     isNightForAssignee: boolean('is_night_for_assignee').notNull().default(false),
@@ -216,7 +227,7 @@ export const swapRequest = pgTable(
     status: swapStatus('status').notNull().default('requested'),
     message: text('message'),
     /** The impact shown to the requester, kept so the decision can be audited. */
-    previewImpact: jsonb('preview_impact'),
+    previewImpact: jsonb('preview_impact').$type<SwapImpactSnapshot>(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     resolvedAt: timestamp('resolved_at'),
     expiresAt: timestamp('expires_at').notNull(),

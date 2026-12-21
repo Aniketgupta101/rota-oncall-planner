@@ -191,7 +191,14 @@ type Shift = {
 function buildLoad(shifts: Shift[]) {
   const rows = new Map<
     string,
-    { memberId: string; memberName: string; shifts: number; weekend: number; night: number; holiday: number }
+    {
+      memberId: string;
+      memberName: string;
+      shifts: number;
+      weekend: number;
+      night: number;
+      holiday: number;
+    }
   >();
 
   for (const s of shifts) {
@@ -211,5 +218,7 @@ function buildLoad(shifts: Shift[]) {
     rows.set(s.memberId, row);
   }
 
-  return [...rows.values()].sort((a, b) => b.shifts - a.shifts || a.memberName.localeCompare(b.memberName));
+  return [...rows.values()].sort(
+    (a, b) => b.shifts - a.shifts || a.memberName.localeCompare(b.memberName),
+  );
 }
