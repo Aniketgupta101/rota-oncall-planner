@@ -8,3 +8,4 @@ build/
 .expo/
 *.tsbuildinfo
 .DS_Store
+.data/
