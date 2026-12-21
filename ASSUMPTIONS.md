@@ -46,15 +46,38 @@ forced by something I measured rather than guessed, the measurement is named.
 - CORS is restricted to an explicit allow-list from `WEB_ORIGIN`.
 - Secrets exist only as host environment variables; `.env.example` lists names with empty values.
 
+## Database and local development
+
+- **One Postgres schema, two drivers: PGlite locally, Neon in production.** PGlite is Postgres compiled to WebAssembly, so local development and the test suite run the _same_ SQL and the _same_ migrations as production, with no server to install and no Docker daemon to keep alive. Docker was not an option here: the daemon was not running on the development machine, and requiring it would make the README's "git clone to running" promise fragile.
+- **Local data is file-backed** in `packages/db/.data`, so it survives an API restart, which the brief requires.
+- **The database handle is closed explicitly.** PGlite holds a lock on its data directory; without a close the next process blocks on startup, which looks like a hang rather than a lock.
+- **The driver is carried explicitly, not sniffed from the client.** Detecting it by looking for a `query` method appeared to work and silently routed PGlite to the Postgres migrator.
+
+## A trade-off worth stating
+
+Night-capable members end up with slightly **fewer total shifts** than members whose handover never lands at night — on the seeded team, 3–4 against 5. This is deliberate: a night shift costs more than a daytime one, so carrying nights earns a lighter overall load. Weekend load stays exactly even. If a team would rather equalise raw shift counts, lower `nightShifts` in `defaultWeights`.
+
 ## Hosting
 
-_To be filled in at deployment (Phase 3.5 / 8)._
+_Configuration is committed and ready; the deployment itself has not been done._
 
-- API: Render. Limits: free tier sleeps after inactivity; first request after sleep takes roughly 30 seconds.
-- Web: Vercel.
-- Database: Neon. Limits: free tier suspends an idle database; first query wakes it.
-- Mobile: Expo link / APK pointing at the hosted API.
-- Test account: _to be added with the seed._
+- API: Render, as a Docker container (`apps/api/Dockerfile`, `render.yaml`). Render has no native Bun runtime, hence the container. Limits: the free tier sleeps after inactivity and the first request afterwards takes roughly 30 seconds.
+- Web: Vercel (`apps/web/vercel.json`). `NEXT_PUBLIC_API_URL` must point at the deployed API; a production build refuses to start without it, so a deployed app cannot silently fall back to localhost.
+- Database: Neon free Postgres. Limits: an idle database suspends and the first query wakes it.
+- Migrations run at API boot. The schema is small and the database is managed, so this keeps code and schema in step without a separate release phase.
+- Test account: **lead@rota.demo**, password **RotaDemo!2026** — created by signing up with that address, which auto-links to the seeded lead member.
+- Mobile: not built.
+
+## Not done
+
+Each item below is a deliberate cut, with how I would do it.
+
+- **Swap request and accept flow.** The engine already computes swap impact (`previewSwap`), and the `swap_request` table with its partial unique indexes is in place, so no two open requests can target the same shift. What is missing is the three procedures — `previewSwap`, `requestSwap`, `respondToSwap` — and the UI. `respondToSwap` must re-run the preview against the _current_ rota inside the same transaction that applies it, so a stale preview can never be committed.
+- **Mobile app (Expo).** Four screens: sign-in, my upcoming shifts in local time, the team rota, and the swap flow. `rota.myUpcomingShifts` already exists and returns exactly what the first screen needs. The work is Expo Router, the Better Auth Expo plugin with SecureStore, and Metro configuration for workspace packages.
+- **Deployment.** Config is committed; it needs Render, Vercel and Neon accounts to execute.
+- **Follow-the-sun shifts.** `shiftsPerDay` is already configurable, so the engine supports splitting a day. What is missing is choosing _which_ member covers which local window, which means scoring on local hour rather than only penalising night. This is the real fix for 3 am pages.
+- **Swap expiry sweep.** `expiresAt` is stored but nothing expires a stale request. A scheduled job, or a lazy check on read, would close them.
+- **Secondary on-call, leave and unavailability, ICS export, notifications, audit log.** None started. Leave would slot in as another hard constraint beside holidays; ICS export is a pure function over stored shifts.
 
 ## Not done
 

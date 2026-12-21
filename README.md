@@ -37,8 +37,17 @@ bun install
 
 cp .env.example apps/api/.env   # defaults work for local development
 
+bun run db:seed                 # creates the demo team
 bun run dev:api                 # http://localhost:3001
+bun run dev:web                 # http://localhost:3000
 ```
+
+Open http://localhost:3000, create an account with **lead@rota.demo** and a
+password of at least 10 characters, and the account links itself to the seeded
+lead. Then pick a month and generate.
+
+No database server is needed locally: PGlite runs Postgres in-process and keeps
+its data in `packages/db/.data`, so a restart keeps everything.
 
 Check it is alive:
 

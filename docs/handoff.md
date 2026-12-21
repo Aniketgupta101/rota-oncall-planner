@@ -3,14 +3,17 @@
 Read this first if you are picking this project up from another agent, another
 IDE, or after a context limit. Keep it accurate — update it whenever you stop.
 
-**Status as of 2026-12-21:** Phases 1 and 2 are complete, tested and hardened.
-**2 of 9 phases are done.** There is no database, no auth, no web app, no
-mobile app, and nothing is deployed.
+**Status as of 2026-12-21:** Phases 1–5 done. Engine, API, database, auth and
+the web app all work end to end against a running server.
+**Remaining: swaps (phase 6), mobile (phase 7), deployment (phase 8).**
 
-**Next concrete action:** Phase 3 — persistence. Add Drizzle + Neon Postgres in
-`packages/db`, implement the `HolidayStore` interface that already exists in
-`apps/api/src/modules/holidays/holiday.service.ts`, then member and month
-procedures and the seed script. See `../../rota-docs/04-phase-3-persistence.md`.
+**Repository:** https://github.com/Aniketgupta101/rota-oncall-planner (private;
+must be made public before submission).
+
+**Next concrete action:** the swap flow. Add `previewSwap`, `requestSwap` and
+`respondToSwap` to `apps/api/src/modules/rota/`. The engine's `previewSwap` and
+the `swap_request` table already exist. `respondToSwap` must re-run the preview
+against the current rota inside the same transaction that applies it.
 
 ---
 
@@ -30,26 +33,33 @@ procedures and the seed script. See `../../rota-docs/04-phase-3-persistence.md`.
 - Bun 1.5.0. `bun install` works from the repo root.
 - **Engine complete**: slots, hard rules, weighted scoring, greedy assignment
   with a reason per shift, fairness report, swap impact preview.
-- **API complete for what exists**: Hono + tRPC, `/health`, `rota.generate`,
-  `rota.previewSwap`, `rota.holidayCoverage`, holiday resolution with fallback.
-- **77 tests pass**, including 12 invariants over 400 randomised teams and
-  months, and HTTP tests that drive the real Hono app.
+- **API complete**: Better Auth email/password, role read from the database on
+  every request, member CRUD, persisted generation, holiday resolution.
+- **Web app works**: dashboard, rota with dual timezones and the "why this
+  person" panel, team management, holiday coverage.
+- **97 tests pass**, including 12 invariants over 400 randomised teams and
+  months, and HTTP tests that drive the real Hono app against a real database.
+- Verified by hand against running servers: sign-up links to the seeded member,
+  generation returns 31 shifts with spread 3.5 and no uncovered slots.
 - Typecheck clean in both packages under `strict` + `noUncheckedIndexedAccess`.
 
 Reproduce: `bun install && bun test && bun run typecheck`.
 
 ## 3. What is NOT done
 
-- **No database.** `rota.generate` takes members in the request body and stores
-  nothing. `HolidayStore` is the interface the cache must implement.
-- **No auth.** `trpc/procedures.ts` defines `authedProcedure` and
-  `leadProcedure`, but `createContext` returns an anonymous context, so every
-  procedure is effectively public. Phase 4 fills the context in and switches
-  the rota procedures from `publicProcedure` to the guarded ones.
-- No web app, no mobile app, no deployment, no git remote.
-- `packages/shared` and `packages/db` are scaffolded but empty.
-- `ASSUMPTIONS.md` has an empty "Not done" section and placeholder hosting
-  details. Both must be filled before submission.
+- **Swaps.** The engine computes impact and the `swap_request` table exists with
+  partial unique indexes preventing two open requests on one shift. The three
+  procedures and the UI are missing.
+- **Mobile app.** Nothing started. `rota.myUpcomingShifts` already returns what
+  its main screen needs.
+- **Deployment.** `apps/api/Dockerfile`, `render.yaml` and
+  `apps/web/vercel.json` are committed but nothing is deployed. Needs Render,
+  Vercel and Neon accounts.
+- **CI does not run.** `.github/workflows/ci.yml` is correct, but GitHub refused
+  the job: "recent account payments have failed or your spending limit needs to
+  be increased". Making the repository public should resolve it, since public
+  repositories get free Actions minutes.
+- `packages/shared` is still empty.
 
 ## 4. Traps — things that are easy to get wrong here
 
