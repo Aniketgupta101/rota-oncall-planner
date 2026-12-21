@@ -11,15 +11,15 @@ effect when the other engineer accepts.
 
 ## Status
 
-| Part | State |
-| --- | --- |
-| Rota engine | Working, 77 tests, verified across 400 randomised months |
-| API (Bun + Hono + tRPC) | Working: generate, swap preview, holiday coverage |
-| Persistence | **Not built yet** |
-| Auth | **Not built yet** — procedure guards exist, context is unauthenticated |
-| Web app | **Not built yet** |
-| Mobile app | **Not built yet** |
-| Deployment | **Not built yet** |
+| Part                    | State                                                                  |
+| ----------------------- | ---------------------------------------------------------------------- |
+| Rota engine             | Working, 77 tests, verified across 400 randomised months               |
+| API (Bun + Hono + tRPC) | Working: generate, swap preview, holiday coverage                      |
+| Persistence             | **Not built yet**                                                      |
+| Auth                    | **Not built yet** — procedure guards exist, context is unauthenticated |
+| Web app                 | **Not built yet**                                                      |
+| Mobile app              | **Not built yet**                                                      |
+| Deployment              | **Not built yet**                                                      |
 
 See [docs/progress.md](docs/progress.md) for the detailed phase state.
 
@@ -70,12 +70,12 @@ data came from.
 
 ## Commands
 
-| Command | Does |
-| --- | --- |
-| `bun test` | Every test in the workspace |
-| `bun run typecheck` | Typecheck the engine and the API |
-| `bun run dev:api` | API with hot reload |
-| `bunx prettier --write .` | Format |
+| Command                   | Does                             |
+| ------------------------- | -------------------------------- |
+| `bun test`                | Every test in the workspace      |
+| `bun run typecheck`       | Typecheck the engine and the API |
+| `bun run dev:api`         | API with hot reload              |
+| `bunx prettier --write .` | Format                           |
 
 ## Layout
 

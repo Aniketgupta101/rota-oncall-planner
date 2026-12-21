@@ -103,7 +103,9 @@ describe('previewSwap', () => {
     });
 
     expect(impact.allowed).toBe(false);
-    expect(impact.violations.some((v) => v.memberId === 'm1' && v.rule.includes('Holi'))).toBe(true);
+    expect(impact.violations.some((v) => v.memberId === 'm1' && v.rule.includes('Holi'))).toBe(
+      true,
+    );
   });
 
   test('allows a clean swap between two engineers', () => {

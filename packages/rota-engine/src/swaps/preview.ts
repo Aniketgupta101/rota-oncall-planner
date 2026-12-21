@@ -65,7 +65,8 @@ export function previewSwap(input: SwapInput): SwapImpact {
   const b = input.assignments.find((x) => x.slotId === input.slotBId);
   if (!a || !b) throw new Error('both shifts must exist in this rota');
   if (a.slotId === b.slotId) throw new Error('cannot swap a shift with itself');
-  if (a.memberId === null || b.memberId === null) throw new Error('cannot swap an unassigned shift');
+  if (a.memberId === null || b.memberId === null)
+    throw new Error('cannot swap an unassigned shift');
   if (a.memberId === b.memberId) throw new Error('both shifts already belong to the same person');
 
   const holderA = a.memberId;

@@ -11,12 +11,12 @@ members, and the unfairness it is meant to detect would be invisible.
 
 The Gulf is also not uniform, which is easy to get wrong:
 
-| Countries | Weekend |
-| --- | --- |
-| Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Yemen | Friday–Saturday |
-| **United Arab Emirates** | **Saturday–Sunday** (changed January 2022) |
-| Israel | Friday–Saturday |
-| Everywhere else (default) | Saturday–Sunday |
+| Countries                                         | Weekend                                    |
+| ------------------------------------------------- | ------------------------------------------ |
+| Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Yemen | Friday–Saturday                            |
+| **United Arab Emirates**                          | **Saturday–Sunday** (changed January 2022) |
+| Israel                                            | Friday–Saturday                            |
+| Everywhere else (default)                         | Saturday–Sunday                            |
 
 ## Decision
 

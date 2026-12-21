@@ -21,7 +21,12 @@ export type ManualHoliday = Holiday;
 
 export type HolidayStore = {
   read(countryCode: string, year: number): Promise<Holiday[] | null>;
-  write(countryCode: string, year: number, holidays: Holiday[], source: HolidaySource): Promise<void>;
+  write(
+    countryCode: string,
+    year: number,
+    holidays: Holiday[],
+    source: HolidaySource,
+  ): Promise<void>;
 };
 
 /**
@@ -128,8 +133,8 @@ function groupManual(manual: readonly ManualHoliday[]): Map<string, Holiday[]> {
 function dedupe(holidays: readonly Holiday[]): Holiday[] {
   const seen = new Map<string, Holiday>();
   for (const h of holidays) seen.set(`${h.countryCode}:${h.date}`, h);
-  return [...seen.values()].sort((a, b) =>
-    a.countryCode.localeCompare(b.countryCode) || a.date.localeCompare(b.date),
+  return [...seen.values()].sort(
+    (a, b) => a.countryCode.localeCompare(b.countryCode) || a.date.localeCompare(b.date),
   );
 }
 

@@ -120,7 +120,10 @@ describe(`engine invariants across ${CASES} randomised teams and months`, () => 
           if (other.id === member.id) continue;
           const note = a.reason.considered.find((x) => x.memberId === other.id);
           if (note && note.blockedBy === null) {
-            expect(holidayFor(other, slot.startUtc, index), `${where} rival ${other.id}`).not.toBeNull();
+            expect(
+              holidayFor(other, slot.startUtc, index),
+              `${where} rival ${other.id}`,
+            ).not.toBeNull();
           }
         }
       }
@@ -172,7 +175,9 @@ describe(`engine invariants across ${CASES} randomised teams and months`, () => 
         let run = 1;
         for (let k = 1; k < days.length; k += 1) {
           run = days[k]! === days[k - 1]! + 1 ? run + 1 : 1;
-          expect(run, `case ${i + 1} member ${memberId}`).toBeLessThanOrEqual(c.config.maxConsecutiveDays);
+          expect(run, `case ${i + 1} member ${memberId}`).toBeLessThanOrEqual(
+            c.config.maxConsecutiveDays,
+          );
         }
       }
     }
@@ -188,26 +193,36 @@ describe(`engine invariants across ${CASES} randomised teams and months`, () => 
     }
   });
 
-  test('the same input always produces the same rota', () => {
-    for (const [i, c] of cases.entries()) {
-      const a = rotas[i]!;
-      const b = generateRota(c);
-      expect(a.assignments.map((x) => x.memberId), `case ${i + 1}`).toEqual(
-        b.assignments.map((x) => x.memberId),
-      );
-      expect(a.fairness.spreadScore).toBe(b.fairness.spreadScore);
-    }
-  }, DOUBLE_WORK_TIMEOUT_MS);
+  test(
+    'the same input always produces the same rota',
+    () => {
+      for (const [i, c] of cases.entries()) {
+        const a = rotas[i]!;
+        const b = generateRota(c);
+        expect(
+          a.assignments.map((x) => x.memberId),
+          `case ${i + 1}`,
+        ).toEqual(b.assignments.map((x) => x.memberId));
+        expect(a.fairness.spreadScore).toBe(b.fairness.spreadScore);
+      }
+    },
+    DOUBLE_WORK_TIMEOUT_MS,
+  );
 
-  test('member order in the input does not change the result', () => {
-    for (const [i, c] of cases.entries()) {
-      const a = rotas[i]!;
-      const b = generateRota({ ...c, members: [...c.members].reverse() });
-      expect(a.assignments.map((x) => x.memberId), `case ${i + 1}`).toEqual(
-        b.assignments.map((x) => x.memberId),
-      );
-    }
-  }, DOUBLE_WORK_TIMEOUT_MS);
+  test(
+    'member order in the input does not change the result',
+    () => {
+      for (const [i, c] of cases.entries()) {
+        const a = rotas[i]!;
+        const b = generateRota({ ...c, members: [...c.members].reverse() });
+        expect(
+          a.assignments.map((x) => x.memberId),
+          `case ${i + 1}`,
+        ).toEqual(b.assignments.map((x) => x.memberId));
+      }
+    },
+    DOUBLE_WORK_TIMEOUT_MS,
+  );
 
   test('the fairness report matches the assignments it describes', () => {
     for (const [i] of cases.entries()) {
@@ -254,8 +269,7 @@ describe(`engine invariants across ${CASES} randomised teams and months`, () => 
       // a DST month is checked exactly instead of with a slack window.
       const first = slots[0]!;
       const last = slots.at(-1)!;
-      const elapsed =
-        (Date.parse(last.endUtc) - Date.parse(first.startUtc)) / 3_600_000;
+      const elapsed = (Date.parse(last.endUtc) - Date.parse(first.startUtc)) / 3_600_000;
       const total = slots.reduce((t, s) => t + slotHours(s), 0);
       expect(Math.abs(total - elapsed), `case ${i + 1}`).toBeLessThan(0.001);
       expect(elapsed).toBeGreaterThanOrEqual(28 * 24 - 1);
@@ -269,7 +283,10 @@ describe(`engine invariants across ${CASES} randomised teams and months`, () => 
       for (const a of rota.assignments) {
         if (a.memberId !== null) continue;
         expect(a.reason.summary, `case ${i + 1}`).toContain('hard rule');
-        expect(a.reason.considered.every((x) => x.blockedBy !== null), `case ${i + 1}`).toBe(true);
+        expect(
+          a.reason.considered.every((x) => x.blockedBy !== null),
+          `case ${i + 1}`,
+        ).toBe(true);
       }
     }
   });

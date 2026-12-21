@@ -13,13 +13,13 @@ That turns out to be wrong here, and the reason is worth recording.
 With one 24-hour block per day and a UTC day boundary, **every member's local
 start hour is identical for the whole month**:
 
-| Member | Zone | Local start of every slot |
-| --- | --- | --- |
-| Priya Nair | Asia/Kolkata | 05:30 |
-| Omar Haddad | Asia/Dubai | 04:00 |
-| Yusuf Al-Qahtani | Asia/Riyadh | 03:00 |
-| Lena Fischer | Europe/Berlin | 01:00 |
-| Dana Whitfield | America/New_York | 19:00 |
+| Member           | Zone             | Local start of every slot |
+| ---------------- | ---------------- | ------------------------- |
+| Priya Nair       | Asia/Kolkata     | 05:30                     |
+| Omar Haddad      | Asia/Dubai       | 04:00                     |
+| Yusuf Al-Qahtani | Asia/Riyadh      | 03:00                     |
+| Lena Fischer     | Europe/Berlin    | 01:00                     |
+| Dana Whitfield   | America/New_York | 19:00                     |
 
 Night-ness is therefore **structural, not occasional**. Four of the five are
 permanently night; one never is.

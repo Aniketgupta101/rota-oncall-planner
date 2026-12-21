@@ -8,7 +8,13 @@ const team = [
   { id: 'm2', name: 'Omar Haddad', countryCode: 'AE', timezone: 'Asia/Dubai', active: true },
   { id: 'm3', name: 'Yusuf Al-Qahtani', countryCode: 'SA', timezone: 'Asia/Riyadh', active: true },
   { id: 'm4', name: 'Lena Fischer', countryCode: 'DE', timezone: 'Europe/Berlin', active: true },
-  { id: 'm5', name: 'Dana Whitfield', countryCode: 'US', timezone: 'America/New_York', active: true },
+  {
+    id: 'm5',
+    name: 'Dana Whitfield',
+    countryCode: 'US',
+    timezone: 'America/New_York',
+    active: true,
+  },
 ];
 
 const config = {
@@ -102,7 +108,9 @@ describe('HTTP surface', () => {
     expect(res.status).toBe(200);
 
     const impact = (await res.json()) as {
-      result: { data: { before: { spreadScore: number }; after: { spreadScore: number }; allowed: boolean } };
+      result: {
+        data: { before: { spreadScore: number }; after: { spreadScore: number }; allowed: boolean };
+      };
     };
     expect(typeof impact.result.data.before.spreadScore).toBe('number');
     expect(typeof impact.result.data.after.spreadScore).toBe('number');

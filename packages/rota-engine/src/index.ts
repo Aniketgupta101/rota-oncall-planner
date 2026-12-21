@@ -2,7 +2,12 @@ export * from './domain/index.ts';
 export { generateRota, type GenerateInput } from './scheduling/generator.ts';
 export { buildSlots, slotDay, slotHours } from './scheduling/slots.ts';
 export { buildFairnessReport } from './fairness/report.ts';
-export { previewSwap, type SwapImpact, type SwapInput, type SwapViolation } from './swaps/preview.ts';
+export {
+  previewSwap,
+  type SwapImpact,
+  type SwapInput,
+  type SwapViolation,
+} from './swaps/preview.ts';
 export {
   holidayFor,
   indexHolidays,

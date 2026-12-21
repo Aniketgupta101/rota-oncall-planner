@@ -57,13 +57,13 @@ That buys three things the brief rewards directly:
 
 ### `packages/rota-engine`
 
-| Folder | Holds | Rule |
-| --- | --- | --- |
-| `domain/` | types and cost weights | vocabulary only, no logic |
-| `time/` | zones, calendar, `FactsTable` | **every** timezone conversion lives here |
-| `scheduling/` | slots, constraints, scoring, generator | the assignment algorithm |
-| `fairness/` | per-member load and spread score | reads facts, never recomputes them |
-| `swaps/` | hypothetical swap impact | reuses the fairness report |
+| Folder        | Holds                                  | Rule                                     |
+| ------------- | -------------------------------------- | ---------------------------------------- |
+| `domain/`     | types and cost weights                 | vocabulary only, no logic                |
+| `time/`       | zones, calendar, `FactsTable`          | **every** timezone conversion lives here |
+| `scheduling/` | slots, constraints, scoring, generator | the assignment algorithm                 |
+| `fairness/`   | per-member load and spread score       | reads facts, never recomputes them       |
+| `swaps/`      | hypothetical swap impact               | reuses the fairness report               |
 
 `time/` is the one that matters. Timezone bugs are the expensive kind here, so
 there is exactly one place where a UTC instant becomes a local date, weekday or
@@ -75,16 +75,16 @@ randomised suite take 73 seconds instead of 6.
 
 ### `apps/api`
 
-| Path | Holds |
-| --- | --- |
-| `config/env.ts` | Zod-validated environment, fails fast at boot |
-| `trpc/context.ts` | what a procedure knows about the caller |
-| `trpc/procedures.ts` | `publicProcedure` / `authedProcedure` / `leadProcedure` |
-| `trpc/router.ts` | composes the module routers |
-| `modules/holidays/` | `nager.client` → `fallback.data` → `holiday.service` |
-| `modules/rota/` | input schemas and orchestration; no scheduling logic |
-| `server.ts` | the Hono app, so tests can call it without binding a port |
-| `index.ts` | the process bootstrap, and nothing else |
+| Path                 | Holds                                                     |
+| -------------------- | --------------------------------------------------------- |
+| `config/env.ts`      | Zod-validated environment, fails fast at boot             |
+| `trpc/context.ts`    | what a procedure knows about the caller                   |
+| `trpc/procedures.ts` | `publicProcedure` / `authedProcedure` / `leadProcedure`   |
+| `trpc/router.ts`     | composes the module routers                               |
+| `modules/holidays/`  | `nager.client` → `fallback.data` → `holiday.service`      |
+| `modules/rota/`      | input schemas and orchestration; no scheduling logic      |
+| `server.ts`          | the Hono app, so tests can call it without binding a port |
+| `index.ts`           | the process bootstrap, and nothing else                   |
 
 Authorisation is a property of the procedure, not a check inside a handler. A
 lead-only operation is declared with `leadProcedure`, so forgetting the check
@@ -104,14 +104,14 @@ is a compile-time shape rather than a runtime oversight.
 
 ## Testing strategy
 
-| Layer | Approach |
-| --- | --- |
-| Engine | Table-driven unit tests for named edge cases |
-| Engine | **Invariant tests over 400 randomised teams and months** |
-| API | Fetch mocked for the holiday chain; real HTTP through `app.request` |
+| Layer  | Approach                                                            |
+| ------ | ------------------------------------------------------------------- |
+| Engine | Table-driven unit tests for named edge cases                        |
+| Engine | **Invariant tests over 400 randomised teams and months**            |
+| API    | Fetch mocked for the holiday chain; real HTTP through `app.request` |
 
 The invariant suite is what actually found the bugs. It asserts properties that
-must hold for *any* input — every slot accounted for exactly once, nobody on
+must hold for _any_ input — every slot accounted for exactly once, nobody on
 call twice a day, the consecutive cap never exceeded, the fairness report
 agreeing with the assignments it describes — rather than checking one month's
 expected output. It caught a stale-explanation bug and a performance problem

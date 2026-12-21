@@ -33,7 +33,7 @@ member can take any slot.
 - A night spread of 0 across the four night-capable members is reported as
   fair, which it is — they each carry 6.
 - The per-member table still shows the raw counts, including the New York
-  member's 0 nights, so nothing is hidden. Only the *spread* is scoped.
+  member's 0 nights, so nothing is hidden. Only the _spread_ is scoped.
 - Cost: the report needs the precomputed facts table to know who is capable of
   what, so `buildFairnessReport` takes it as an argument rather than deriving
   it. That is a deliberate signature, not an accident.

@@ -7,7 +7,11 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-function mockNager(options: { supported: string[]; holidays?: Record<string, unknown[]>; fail?: boolean }) {
+function mockNager(options: {
+  supported: string[];
+  holidays?: Record<string, unknown[]>;
+  fail?: boolean;
+}) {
   globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
     const url = String(input);
     if (options.fail) throw new Error('network down');
@@ -30,7 +34,13 @@ const germanHoliday = {
   types: ['Public'],
 };
 
-const bavarianOnly = { ...germanHoliday, date: '2026-01-06', name: 'Epiphany', global: false, counties: ['DE-BY'] };
+const bavarianOnly = {
+  ...germanHoliday,
+  date: '2026-01-06',
+  name: 'Epiphany',
+  global: false,
+  counties: ['DE-BY'],
+};
 
 describe('resolveHolidays', () => {
   test('uses Nager when the country is supported', async () => {
@@ -91,14 +101,19 @@ describe('resolveHolidays', () => {
     let calls = 0;
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
       calls += 1;
-      if (String(input).includes('AvailableCountries')) return Response.json([{ countryCode: 'DE', name: 'DE' }]);
+      if (String(input).includes('AvailableCountries'))
+        return Response.json([{ countryCode: 'DE', name: 'DE' }]);
       return Response.json([germanHoliday]);
     }) as typeof fetch;
 
     const cache = new Map<string, { countryCode: string; date: string; name: string }[]>();
     const store = {
       read: async (c: string, y: number) => cache.get(`${c}:${y}`) ?? null,
-      write: async (c: string, y: number, h: { countryCode: string; date: string; name: string }[]) => {
+      write: async (
+        c: string,
+        y: number,
+        h: { countryCode: string; date: string; name: string }[],
+      ) => {
         cache.set(`${c}:${y}`, h);
       },
     };

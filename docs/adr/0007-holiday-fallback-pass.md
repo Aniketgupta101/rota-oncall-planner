@@ -22,8 +22,8 @@ Two passes.
    cap — still applies.
 
 Anything assigned on the second pass is flagged (`isHolidayForAssignee`) and
-its reason says so explicitly: *"assigned on their public holiday (…) because
-nobody else could cover this slot. Review this before the rota is published."*
+its reason says so explicitly: _"assigned on their public holiday (…) because
+nobody else could cover this slot. Review this before the rota is published."_
 
 Because the first pass only leaves a slot open when every member is blocked,
 every candidate on the second pass is by definition someone whose sole blocker

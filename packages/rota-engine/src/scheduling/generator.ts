@@ -64,7 +64,10 @@ export function generateRota(input: GenerateInput): Rota {
     // they state the real reason the slot cannot be covered. Keeping the first
     // pass's notes would tell the lead "blocked by a public holiday" when the
     // actual blocker is something else entirely.
-    assignments.set(slot.id, assignSlot(slot, members, tallies, ctx, weights, { allowHoliday: true }));
+    assignments.set(
+      slot.id,
+      assignSlot(slot, members, tallies, ctx, weights, { allowHoliday: true }),
+    );
   }
 
   const inSlotOrder = slots.map((slot) => {
@@ -129,7 +132,12 @@ function assignSlot(
 
     const blocked = blockedBy(member, slot, tally, ctx, options);
     if (blocked !== null) {
-      considered.push({ memberId: member.id, memberName: member.name, cost: null, blockedBy: blocked });
+      considered.push({
+        memberId: member.id,
+        memberName: member.name,
+        cost: null,
+        blockedBy: blocked,
+      });
       continue;
     }
 
