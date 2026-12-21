@@ -1,0 +1,20 @@
+{
+  "name": "@rota/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "start": "bun src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/trpc-server": "^0.4.2",
+    "@rota/engine": "workspace:*",
+    "@rota/shared": "workspace:*",
+    "@trpc/server": "^11.37.2",
+    "hono": "^5.0.4",
+    "zod": "^4.6.7"
+  }
+}
