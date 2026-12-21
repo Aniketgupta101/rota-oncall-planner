@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { resolveHolidays } from '../src/holidays/index.ts';
-import { fallbackFor, hasFallback } from '../src/holidays/fallback.ts';
+import { resolveHolidays } from '../src/modules/holidays/holiday.service.ts';
+import { fallbackFor, hasFallback } from '../src/modules/holidays/fallback.data.ts';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {

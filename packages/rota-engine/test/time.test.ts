@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isNightFor, isWeekendFor, localDate, weekendDaysFor } from '../src/time.ts';
+import { isNightFor, isWeekendFor, localDate, weekendDaysFor } from '../src/time/index.ts';
 import { member } from './builders.ts';
 
 describe('weekendDaysFor', () => {

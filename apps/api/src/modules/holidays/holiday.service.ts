@@ -1,6 +1,6 @@
 import type { Holiday } from '@rota/engine';
-import { fallbackFor, hasFallback, needsManualLunarDates } from './fallback.ts';
-import { fetchPublicHolidays, fetchSupportedCountries } from './nager.ts';
+import { fallbackFor, hasFallback, needsManualLunarDates } from './fallback.data.ts';
+import { fetchPublicHolidays, fetchSupportedCountries } from './nager.client.ts';
 
 export type HolidaySource = 'nager' | 'builtin' | 'manual' | 'none';
 

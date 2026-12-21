@@ -5,11 +5,17 @@ import type {
   Holiday,
   Member,
   Slot,
-} from './types.ts';
-import { blockedBy, emptyTally, slotDay, type ConstraintContext, type Tally } from './constraints.ts';
-import { buildFairnessReport } from './fairness.ts';
-import { holidayFor, indexHolidays, isNightFor, isWeekendFor, localStart } from './time.ts';
-import { slotHours } from './slots.ts';
+} from '../domain/types.ts';
+import { indexHolidays } from '../time/calendar.ts';
+import { FactsTable } from '../time/facts.ts';
+import { buildFairnessReport } from '../fairness/report.ts';
+import {
+  blockedBy,
+  emptyTally,
+  type ConstraintContext,
+  type Tally,
+} from '../scheduling/constraints.ts';
+import { slotDay, slotHours } from '../scheduling/slots.ts';
 
 export type SwapViolation = {
   slotId: string;
@@ -24,7 +30,7 @@ export type SwapImpact = {
   /** Negative means the swap makes the month fairer. */
   spreadChange: number;
   violations: SwapViolation[];
-  /** True when the swap creates no new hard-rule breach and leaves no slot open. */
+  /** True when the swap breaks no hard rule and leaves no new slot uncovered. */
   allowed: boolean;
   coverageChange: number;
 };
@@ -41,12 +47,16 @@ export type SwapInput = {
 
 /**
  * Applies a hypothetical one-for-one exchange to a copy and reports what it
- * does to fairness and coverage. Writes nothing; the API calls this for the
- * preview and again before committing an accepted swap.
+ * does to fairness and coverage. Writes nothing.
+ *
+ * The API calls this twice: once for the preview the engineer sees before
+ * sending a request, and again against the current rota before committing an
+ * accepted swap, so a stale preview cannot be applied.
  */
 export function previewSwap(input: SwapInput): SwapImpact {
   const { slots, members, config } = input;
-  const ctx: ConstraintContext = { config, holidays: indexHolidays(input.holidays) };
+  const facts = FactsTable.build(members, slots, indexHolidays(input.holidays));
+  const ctx: ConstraintContext = { config, facts };
 
   const slotById = new Map(slots.map((s) => [s.id, s] as const));
   const memberById = new Map(members.map((m) => [m.id, m] as const));
@@ -55,28 +65,26 @@ export function previewSwap(input: SwapInput): SwapImpact {
   const b = input.assignments.find((x) => x.slotId === input.slotBId);
   if (!a || !b) throw new Error('both shifts must exist in this rota');
   if (a.slotId === b.slotId) throw new Error('cannot swap a shift with itself');
-  if (a.memberId === null || b.memberId === null) {
-    throw new Error('cannot swap an unassigned shift');
-  }
+  if (a.memberId === null || b.memberId === null) throw new Error('cannot swap an unassigned shift');
   if (a.memberId === b.memberId) throw new Error('both shifts already belong to the same person');
 
   const holderA = a.memberId;
   const holderB = b.memberId;
 
   const after = input.assignments.map((x) => {
-    if (x.slotId === a.slotId) return reassign(x, holderB, slotById, memberById, ctx);
-    if (x.slotId === b.slotId) return reassign(x, holderA, slotById, memberById, ctx);
+    if (x.slotId === a.slotId) return reassign(x, holderB, slotById, memberById, facts);
+    if (x.slotId === b.slotId) return reassign(x, holderA, slotById, memberById, facts);
     return x;
   });
 
-  const before = buildFairnessReport(members, slots, input.assignments);
-  const afterReport = buildFairnessReport(members, slots, after);
+  const before = buildFairnessReport(members, slots, input.assignments, facts);
+  const afterReport = buildFairnessReport(members, slots, after, facts);
   const violations = findViolations(after, [a.slotId, b.slotId], slotById, memberById, ctx);
 
   return {
     before,
     after: afterReport,
-    spreadChange: Math.round((afterReport.spreadScore - before.spreadScore) * 100) / 100,
+    spreadChange: round(afterReport.spreadScore - before.spreadScore),
     violations,
     allowed: violations.length === 0 && afterReport.openSlots <= before.openSlots,
     coverageChange: afterReport.openSlots - before.openSlots,
@@ -88,19 +96,20 @@ function reassign(
   memberId: string,
   slotById: ReadonlyMap<string, Slot>,
   memberById: ReadonlyMap<string, Member>,
-  ctx: ConstraintContext,
+  facts: FactsTable,
 ): Assignment {
   const slot = slotById.get(assignment.slotId);
   const member = memberById.get(memberId);
   if (!slot || !member) throw new Error(`unknown slot or member for ${assignment.slotId}`);
 
+  const slotFacts = facts.for(memberId, slot);
   return {
     ...assignment,
     memberId,
-    localStartIso: localStart(slot.startUtc, member.timezone).toISO(),
-    isWeekendForAssignee: isWeekendFor(member, slot.startUtc),
-    isHolidayForAssignee: holidayFor(member, slot.startUtc, ctx.holidays) !== null,
-    isNightForAssignee: isNightFor(member, slot.startUtc),
+    localStartIso: slotFacts.localStartIso,
+    isWeekendForAssignee: slotFacts.isWeekend,
+    isHolidayForAssignee: slotFacts.holidayName !== null,
+    isNightForAssignee: slotFacts.isNight,
     reason: {
       summary: `Swapped to ${member.name} by agreement between the two engineers.`,
       breakdown: null,
@@ -121,12 +130,13 @@ function findViolations(
 
   for (const slotId of touched) {
     const assignment = after.find((x) => x.slotId === slotId);
-    if (!assignment || assignment.memberId === null) continue;
+    if (!assignment?.memberId) continue;
     const slot = slotById.get(slotId);
     const member = memberById.get(assignment.memberId);
     if (!slot || !member) continue;
 
-    const rule = blockedBy(member, slot, tallyExcluding(after, member.id, slotId, slotById, ctx), ctx);
+    const tally = tallyExcluding(after, member.id, slotId, slotById, ctx);
+    const rule = blockedBy(member, slot, tally, ctx);
     if (rule !== null) {
       violations.push({ slotId, memberId: member.id, memberName: member.name, rule });
     }
@@ -143,16 +153,20 @@ function tallyExcluding(
   ctx: ConstraintContext,
 ): Tally {
   const tally = emptyTally();
-  for (const x of assignments) {
-    if (x.memberId !== memberId || x.slotId === skipSlotId) continue;
-    const slot = slotById.get(x.slotId);
+  for (const assignment of assignments) {
+    if (assignment.memberId !== memberId || assignment.slotId === skipSlotId) continue;
+    const slot = slotById.get(assignment.slotId);
     if (!slot) continue;
     tally.shifts += 1;
     tally.hours += slotHours(slot);
-    if (x.isWeekendForAssignee) tally.weekendShifts += 1;
-    if (x.isHolidayForAssignee) tally.holidayShifts += 1;
-    if (x.isNightForAssignee) tally.nightShifts += 1;
+    if (assignment.isWeekendForAssignee) tally.weekendShifts += 1;
+    if (assignment.isHolidayForAssignee) tally.holidayShifts += 1;
+    if (assignment.isNightForAssignee) tally.nightShifts += 1;
     tally.days.add(slotDay(slot, ctx.config.shiftsPerDay));
   }
   return tally;
+}
+
+function round(n: number): number {
+  return Math.round(n * 100) / 100;
 }

@@ -1,5 +1,5 @@
-import { publicProcedure, router } from './trpc.ts';
-import { rotaRouter } from './routers/rota.ts';
+import { publicProcedure, router } from './procedures.ts';
+import { rotaRouter } from '../modules/rota/rota.router.ts';
 
 export const appRouter = router({
   health: publicProcedure.query(() => ({ status: 'ok' as const, time: new Date().toISOString() })),

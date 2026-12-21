@@ -1,4 +1,4 @@
-import type { CoverageConfig, Holiday, Member } from '../src/types.ts';
+import type { CoverageConfig, Holiday, Member } from '../src/domain/types.ts';
 
 export function member(id: string, over: Partial<Member> = {}): Member {
   return {

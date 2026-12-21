@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSlots, slotHours } from '../src/slots.ts';
+import { buildSlots, slotHours } from '../src/scheduling/slots.ts';
 import { config } from './builders.ts';
 
 describe('buildSlots', () => {

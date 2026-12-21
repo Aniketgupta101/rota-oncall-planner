@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { generateRota } from '../src/assign.ts';
+import { generateRota } from '../src/scheduling/generator.ts';
 import { config, holiday, member, team } from './builders.ts';
 
 const march = config({ year: 2026, month: 3 });

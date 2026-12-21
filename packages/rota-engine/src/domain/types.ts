@@ -92,19 +92,3 @@ export type Rota = {
   assignments: Assignment[];
   fairness: FairnessReport;
 };
-
-export type Weights = {
-  shiftsSoFar: number;
-  weekendShifts: number;
-  holidayShifts: number;
-  nightShifts: number;
-  restShortfall: number;
-};
-
-export const defaultWeights: Weights = {
-  shiftsSoFar: 10,
-  weekendShifts: 6,
-  holidayShifts: 8,
-  nightShifts: 4,
-  restShortfall: 3,
-};

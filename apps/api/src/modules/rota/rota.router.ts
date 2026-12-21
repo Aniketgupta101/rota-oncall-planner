@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { generateRota, previewSwap } from '@rota/engine';
 import type { Member } from '@rota/engine';
-import { publicProcedure, router } from '../trpc.ts';
-import { resolveHolidays } from '../holidays/index.ts';
+import { publicProcedure, router } from '../../trpc/procedures.ts';
+import { resolveHolidays } from '../holidays/holiday.service.ts';
 
 const memberInput = z.object({
   id: z.string().min(1),

@@ -1,15 +1,17 @@
-export * from './types.ts';
-export { generateRota, type GenerateInput } from './assign.ts';
-export { previewSwap, type SwapImpact, type SwapInput, type SwapViolation } from './swap.ts';
-export { buildFairnessReport } from './fairness.ts';
-export { buildSlots, slotHours } from './slots.ts';
+export * from './domain/index.ts';
+export { generateRota, type GenerateInput } from './scheduling/generator.ts';
+export { buildSlots, slotDay, slotHours } from './scheduling/slots.ts';
+export { buildFairnessReport } from './fairness/report.ts';
+export { previewSwap, type SwapImpact, type SwapInput, type SwapViolation } from './swaps/preview.ts';
 export {
+  holidayFor,
   indexHolidays,
   isNightFor,
   isWeekendFor,
   localDate,
   localStart,
-  weekendDaysFor,
   zoneAbbreviation,
   type HolidayIndex,
-} from './time.ts';
+} from './time/calendar.ts';
+export { FactsTable, type SlotFacts } from './time/facts.ts';
+export { isNightHour, isWeekendDay, nightHours, weekendDaysFor } from './time/zones.ts';

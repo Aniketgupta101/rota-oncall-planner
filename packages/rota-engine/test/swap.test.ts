@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { generateRota } from '../src/assign.ts';
-import { previewSwap } from '../src/swap.ts';
-import { buildFairnessReport } from '../src/fairness.ts';
+import { generateRota } from '../src/scheduling/generator.ts';
+import { previewSwap } from '../src/swaps/preview.ts';
+import { buildFairnessReport } from '../src/fairness/report.ts';
+import { FactsTable } from '../src/time/facts.ts';
+import { indexHolidays } from '../src/time/calendar.ts';
 import { config, holiday, team } from './builders.ts';
 
 const march = config({ year: 2026, month: 3 });
@@ -59,7 +61,8 @@ describe('previewSwap', () => {
       if (x.slotId === b.slotId) return { ...x, memberId: a.memberId };
       return x;
     });
-    const actual = buildFairnessReport(team, rota.slots, applied);
+    const facts = FactsTable.build(team, rota.slots, indexHolidays([]));
+    const actual = buildFairnessReport(team, rota.slots, applied, facts);
 
     expect(impact.after.perMember.map((m) => [m.memberName, m.shifts])).toEqual(
       actual.perMember.map((m) => [m.memberName, m.shifts]),
