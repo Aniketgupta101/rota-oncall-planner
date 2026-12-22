@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { bearer } from 'better-auth/plugins/bearer';
 import { account, session, user, verification, type Database } from '@rota/db';
 
 export type Auth = ReturnType<typeof createAuth>;
@@ -31,6 +32,12 @@ export function createAuth(
       provider: 'pg',
       schema: { user, session, account, verification },
     }),
+    /*
+     * The mobile app has no cookie jar worth relying on, so it keeps the
+     * session token in the device keystore and presents it as a bearer token.
+     * The web app is unaffected and keeps using the cookie.
+     */
+    plugins: [bearer()],
     secret: options.secret,
     baseURL: options.baseURL,
     trustedOrigins: options.trustedOrigins,

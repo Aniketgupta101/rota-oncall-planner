@@ -4,6 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import postgres from 'postgres';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as schema from './schema.ts';
 
 export type PgliteDatabase = ReturnType<typeof drizzlePglite<typeof schema>>;
@@ -61,7 +62,10 @@ function localDataDir(): string {
   // `bun run db:seed` runs in packages/db and the API runs in apps/api, so a
   // cwd-relative path hands them two different databases: the seeded team is
   // there on the command line and missing in the running app.
-  const repoRoot = resolve(import.meta.dir, '../../..');
+  // Standard ESM rather than Bun's `import.meta.dir`: this package's types are
+  // also read by the mobile app, which does not run on Bun.
+  const here = dirname(fileURLToPath(import.meta.url));
+  const repoRoot = resolve(here, '../../..');
   const dir = fromEnv ? resolve(fromEnv) : resolve(repoRoot, '.data/rota');
 
   // PGlite's node filesystem creates only the leaf directory, so the parent
