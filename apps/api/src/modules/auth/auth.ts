@@ -14,7 +14,17 @@ export type Auth = ReturnType<typeof createAuth>;
  */
 export function createAuth(
   database: Database,
-  options: { secret: string; baseURL: string; trustedOrigins: string[] },
+  options: {
+    secret: string;
+    baseURL: string;
+    trustedOrigins: string[];
+    /**
+     * True when the web app and the API are on different sites, which is the
+     * case in production (Vercel and Render) but not locally, where both are
+     * origins of `localhost`.
+     */
+    crossSite: boolean;
+  },
 ) {
   return betterAuth({
     database: drizzleAdapter(database.db, {
@@ -36,13 +46,19 @@ export function createAuth(
       updateAge: 60 * 60 * 24,
     },
     advanced: {
-      // The web app and the API are on different hosts in production, so the
-      // session cookie has to survive a cross-site request.
-      defaultCookieAttributes: {
-        sameSite: 'none',
-        secure: true,
-        httpOnly: true,
-      },
+      /**
+       * `SameSite=None` requires `Secure`, and `Secure` requires HTTPS.
+       * Production needs both, because the browser sends the cookie from the
+       * web app's site to the API's. Locally both are `localhost`, so the
+       * request is same-site and neither is needed — and sending them anyway
+       * means a cookie marked `Secure` arrives over plain HTTP. Chrome makes
+       * an exception for localhost and keeps it; Firefox, Brave and anything
+       * with strict tracking protection drop it, and sign-in silently fails
+       * with no error on the form, because the POST itself succeeded.
+       */
+      defaultCookieAttributes: options.crossSite
+        ? { sameSite: 'none', secure: true, httpOnly: true }
+        : { sameSite: 'lax', secure: false, httpOnly: true },
     },
   });
 }

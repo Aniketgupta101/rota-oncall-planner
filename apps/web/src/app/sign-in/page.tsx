@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signIn, signUp } from '@/lib/auth-client';
 import { Button, Field } from '@/components/ui';
 
@@ -15,6 +15,16 @@ export default function SignInPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  /**
+   * Until React has hydrated, this form has no submit handler, so pressing the
+   * button performs a native submit: the browser navigates to this same page,
+   * the fields clear, and nothing else happens. No request is made and no
+   * error is shown, so it reads as a dead button rather than a slow one. The
+   * button stays disabled until the handler is actually attached.
+   */
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -47,7 +57,7 @@ export default function SignInPage() {
           </p>
         </div>
 
-        <div className="rounded-[10px] border border-line bg-surface p-5">
+        <div className="rounded-[3px] border border-line bg-surface p-5">
           <h2 className="text-[15px] font-semibold text-ink">
             {mode === 'sign-in' ? 'Sign in' : 'Create an account'}
           </h2>
@@ -99,14 +109,14 @@ export default function SignInPage() {
             {error ? (
               <p
                 role="alert"
-                className="rounded-[6px] border border-[#eccbc9] bg-danger-soft px-3 py-2 text-[13px] text-danger"
+                className="rounded-[2px] border-l-2 border-danger bg-surface px-3 py-2 text-[13px] text-danger"
               >
                 {error}
               </p>
             ) : null}
 
-            <Button type="submit" variant="primary" className="w-full" disabled={busy}>
-              {busy ? 'Working…' : mode === 'sign-in' ? 'Sign in' : 'Create account'}
+            <Button type="submit" variant="primary" className="w-full" disabled={busy || !ready}>
+              {busy ? 'Signing in' : mode === 'sign-in' ? 'Sign in' : 'Create account'}
             </Button>
           </form>
         </div>

@@ -19,6 +19,7 @@ export async function createHarness(): Promise<Harness> {
     secret: 'test-secret-value-not-used-in-production',
     baseURL: 'http://localhost:3001',
     trustedOrigins: ['http://localhost:3000'],
+    crossSite: false,
   });
 
   const app = createServer({ database, auth });
