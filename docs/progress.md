@@ -48,18 +48,18 @@ goes to ASSUMPTIONS.md under "Not done" with a plan.
 
 ## 2. Phase status
 
-| #   | Phase                                | Status      | Notes                                                                             |
-| --- | ------------------------------------ | ----------- | --------------------------------------------------------------------------------- |
-| 0   | Prep: Bun, versions, repo skeleton   | **done**    | Bun 1.5.0 installed via npm -g                                                    |
-| 1   | Monorepo + API skeleton              | **done**    | Hono + tRPC live, `/health` and `rota.generate` verified against a running server |
-| 2   | Rota engine (`packages/rota-engine`) | **done**    | 40 tests pass, typecheck clean                                                    |
-| 3   | Persistence, members, seed           | **done**    | Drizzle, PGlite locally and Neon in production, same migrations                   |
-| 4   | Auth and roles                       | **done**    | Better Auth in the API; role read from the database every request                 |
-| 5   | Web app                              | **done**    | 7 routes, production build clean                                                  |
-| 6   | Swaps                                | **done**    | preview, request, accept, decline, cancel; applied atomically, 11 tests           |
-| 7   | Mobile app                           | not started | four screens only                                                                 |
-| 8   | Deploy finalise                      | blocked     | config committed; needs Render, Vercel and Neon accounts                          |
-| 9   | README, ASSUMPTIONS, submission      | **done**    | plus `recording-plan.md` for the 15-minute take                                   |
+| #   | Phase                                | Status   | Notes                                                                             |
+| --- | ------------------------------------ | -------- | --------------------------------------------------------------------------------- |
+| 0   | Prep: Bun, versions, repo skeleton   | **done** | Bun 1.5.0 installed via npm -g                                                    |
+| 1   | Monorepo + API skeleton              | **done** | Hono + tRPC live, `/health` and `rota.generate` verified against a running server |
+| 2   | Rota engine (`packages/rota-engine`) | **done** | 40 tests pass, typecheck clean                                                    |
+| 3   | Persistence, members, seed           | **done** | Drizzle, PGlite locally and Neon in production, same migrations                   |
+| 4   | Auth and roles                       | **done** | Better Auth in the API; role read from the database every request                 |
+| 5   | Web app                              | **done** | 7 routes, production build clean                                                  |
+| 6   | Swaps                                | **done** | preview, request, accept, decline, cancel; applied atomically, 11 tests           |
+| 7   | Mobile app                           | **done** | Expo Router, bearer-token sign-in, four screens                                   |
+| 8   | Deploy finalise                      | blocked  | config committed; needs Render, Vercel and Neon accounts                          |
+| 9   | README, ASSUMPTIONS, submission      | **done** | plus `recording-plan.md` for the 15-minute take                                   |
 
 ---
 

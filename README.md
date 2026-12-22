@@ -18,10 +18,10 @@ when the other engineer accepts.
 | Persistence             | Working — Drizzle; PGlite locally, Neon in production, same migrations          |
 | Auth                    | Working — Better Auth email/password; role read from the database every request |
 | Web app                 | Working — 7 routes; rota, team, holidays, swaps                                 |
-| Mobile app              | **Not built** — see [ASSUMPTIONS.md](ASSUMPTIONS.md) for the plan               |
+| Mobile app              | Working, Expo Router: sign in, my shifts, team rota, swaps                      |
 | Deployment              | **Not deployed** — config committed, needs Render, Vercel and Neon accounts     |
 
-111 tests pass, including 12 invariants over 400 randomised teams and months and
+115 tests pass, including 12 invariants over 400 randomised teams and months and
 HTTP tests that drive the real server against a real database. The suite was run
 15 consecutive times with no failures.
 
@@ -44,7 +44,12 @@ cp .env.example apps/api/.env   # defaults work for local development
 bun run db:seed                 # creates the demo team
 bun run dev:api                 # http://localhost:3001
 bun run dev:web                 # http://localhost:3000
+bun run dev:mobile              # Expo, then press a, i, or w
 ```
+
+The mobile app points itself at the machine serving the Expo bundler, so a
+phone on the same network needs no configuration. Set `EXPO_PUBLIC_API_URL` in
+`apps/mobile/.env` to override it.
 
 Open http://localhost:3000, create an account with **lead@rota.demo** and a
 password of at least 10 characters, and the account links itself to the seeded
@@ -99,7 +104,7 @@ data came from.
 apps/
   api/          Bun + Hono + tRPC. Owns all orchestration and I/O.
   web/          Next.js, for the lead and engineers.
-  mobile/       Expo React Native, for engineers. (not built)
+  mobile/       Expo React Native, for engineers.
 packages/
   rota-engine/  The scheduling and fairness model. Pure: no I/O, no clock.
   db/           Drizzle schema, migrations and seed.
@@ -150,6 +155,10 @@ shift lands in.
 
 Two partial unique indexes (`status = 'requested'`) let the database, not a
 check in application code, guarantee one open request per shift.
+
+A swap is proposed on the web, where the lead and the engineer can see the
+fairness preview beside the month. The mobile app is where an engineer answers
+one, which is what the brief asks of it.
 
 ## Holidays
 

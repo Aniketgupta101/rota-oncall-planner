@@ -3,9 +3,9 @@
 Read this first if you are picking this project up from another agent, another
 IDE, or after a context limit. Keep it accurate — update it whenever you stop.
 
-**Status as of 2026-12-22:** Phases 1–6 done. Engine, API, database, auth, the
-web app and the swap flow all work end to end against a running server.
-**Remaining: mobile (phase 7), deployment (phase 8).**
+**Status as of 2026-12-23:** Phases 1–7 done. Engine, API, database, auth, the
+web app, the swap flow and the mobile app all work end to end against a running
+server. **Remaining: deployment (phase 8) and the recording.**
 
 **Repository:** https://github.com/Aniketgupta101/rota-oncall-planner (private;
 must be made public before submission).
@@ -41,10 +41,14 @@ Vercel and Neon accounts.
   every request, member CRUD, persisted generation, holiday resolution.
 - **Web app works**: dashboard, rota with dual timezones and the "why this
   person" panel, team management, holiday coverage.
+- **Mobile app works**: Expo Router, bearer-token sign-in kept in the device
+  keystore, my upcoming shifts, the team rota in both timezones, and answering
+  or cancelling a swap. Verified by bundling for Android through Metro and by
+  driving all four screens against the running API.
 - **Swap flow complete**: preview, request, accept, decline, cancel. An
   acceptance is re-checked and applied inside one transaction, and two partial
   unique indexes stop a second open request on the same shift.
-- **111 tests pass**, including 12 invariants over 400 randomised teams and
+- **115 tests pass**, including 12 invariants over 400 randomised teams and
   months, and HTTP tests that drive the real Hono app against a real database.
   The suite was run 15 consecutive times with no failures after a genuine flake
   was tracked down (see progress.md).
@@ -64,8 +68,6 @@ Reproduce: `bun install && bun test && bun run typecheck`.
   beats, commands and demo accounts are in
   [`recording-plan.md`](recording-plan.md); the take itself is the user's to
   make.
-- **Mobile app.** Nothing started. `rota.myUpcomingShifts` already returns what
-  its main screen needs.
 - **Deployment.** `apps/api/Dockerfile`, `render.yaml` and
   `apps/web/vercel.json` are committed but nothing is deployed. Needs Render,
   Vercel and Neon accounts.

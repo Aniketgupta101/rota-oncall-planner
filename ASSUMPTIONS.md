@@ -30,6 +30,8 @@ forced by something I measured rather than guessed, the measurement is named.
 - **An accepted swap is re-checked inside the transaction that applies it, not trusted from the preview.** A rota can be regenerated, or another swap accepted, between asking and answering. `applySwap` re-reads the request, the status, the expiry and both shifts inside `db.transaction`, re-runs the engine against the rota _as it is now_, and recomputes each shift's weekend/night/holiday flags for its new owner. A test regenerates the month under an open request and asserts the acceptance is refused.
 - **Only one open request may exist per shift, enforced by the database rather than by a check.** Two partial unique indexes (`status = 'requested'`) do it. A read-then-insert would let two concurrent requests both pass the check; the index refuses the second and the API returns a conflict. Verified live: the duplicate came back `One of these shifts already has a swap request waiting.`
 - **The demo team has fixed member ids.** The generator breaks a score tie by member id, so random ids meant the same team and month could produce a _different_ rota in one database than another, and a reviewer comparing two runs would see a difference nothing explains. Members created through the API still get random ids.
+- **Mobile signs in with a bearer token, not a cookie.** A phone has no cookie jar worth relying on across app restarts, so Better Auth's bearer plugin accepts the same session over `Authorization` and the token is kept in the device keystore rather than AsyncStorage, which is a readable file on a rooted device. Covered by its own tests, because every other test authenticates with a cookie and would have kept passing if bearer broke.
+- **Proposing a swap is a web action; answering one is a mobile action.** The preview is worth real screen space next to the month it changes, and the brief asks the mobile client for "requests swaps", which is answering and raising, not running the comparison. Both clients can cancel and answer.
 - **The local development database is anchored to the repo root, not the working directory.** `resolve('.data/rota')` is relative to the process's cwd, so `bun run db:seed` (which runs in `packages/db`) and the API (which runs in `apps/api`) silently used two different databases: the seeded team was present on the command line and absent in the running app. Found by signing in against a running server and getting `role: engineer, memberId: null` for the seeded lead. Now resolved from the module's own location.
 - **Consequence worth stating plainly: with a single 24-hour block, quiet hours can only be balanced, not avoided.** Genuinely avoiding 3 am pages needs split or follow-the-sun shifts, which is under "Not done" with a plan.
 - **Generation is deterministic.** Same input always yields the same rota; ties break on member id. Verified across 400 randomised teams and months.
@@ -70,13 +72,12 @@ _Configuration is committed and ready; the deployment itself has not been done._
 - Database: Neon free Postgres. Limits: an idle database suspends and the first query wakes it.
 - Migrations run at API boot. The schema is small and the database is managed, so this keeps code and schema in step without a separate release phase.
 - Test account: **lead@rota.demo**, password **RotaDemo!2026** — created by signing up with that address, which auto-links to the seeded lead member.
-- Mobile: not built. Swaps are built and covered by tests on web and API.
+- Mobile: built with Expo Router. Sign in with any seeded engineer, for example priya@rota.demo.
 
 ## Not done
 
 Each item below is a deliberate cut, with how I would do it.
 
-- **Mobile app (Expo).** Four screens: sign-in, my upcoming shifts in local time, the team rota, and the swap flow. `rota.myUpcomingShifts` already exists and returns exactly what the first screen needs. The work is Expo Router, the Better Auth Expo plugin with SecureStore, and Metro configuration for workspace packages.
 - **Deployment.** Config is committed; it needs Render, Vercel and Neon accounts to execute.
 - **Follow-the-sun shifts.** `shiftsPerDay` is already configurable, so the engine supports splitting a day. What is missing is choosing _which_ member covers which local window, which means scoring on local hour rather than only penalising night. This is the real fix for 3 am pages.
 - **Swap expiry sweep.** `expiresAt` is stored but nothing expires a stale request. A scheduled job, or a lazy check on read, would close them.
