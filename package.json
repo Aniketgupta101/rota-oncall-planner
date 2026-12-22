@@ -10,7 +10,7 @@
     "dev:web": "bun run --cwd apps/web dev",
     "dev:mobile": "bun run --cwd apps/mobile start",
     "test": "bun test",
-    "typecheck": "bun run --cwd packages/rota-engine typecheck && bun run --cwd packages/db typecheck && bun run --cwd apps/api typecheck",
+    "typecheck": "bun run --cwd packages/rota-engine typecheck && bun run --cwd packages/db typecheck && bun run --cwd apps/api typecheck && bun run --cwd apps/web typecheck",
     "db:push": "bun run --cwd packages/db push",
     "db:seed": "bun run --cwd packages/db seed",
     "format": "prettier --write ."
