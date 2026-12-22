@@ -55,7 +55,15 @@ export function createTestDatabase(): Database {
 }
 
 function localDataDir(): string {
-  const dir = resolve(process.env.PGLITE_PATH ?? '.data/rota');
+  const fromEnv = process.env.PGLITE_PATH;
+
+  // Anchored to the monorepo root, not the process's working directory.
+  // `bun run db:seed` runs in packages/db and the API runs in apps/api, so a
+  // cwd-relative path hands them two different databases: the seeded team is
+  // there on the command line and missing in the running app.
+  const repoRoot = resolve(import.meta.dir, '../../..');
+  const dir = fromEnv ? resolve(fromEnv) : resolve(repoRoot, '.data/rota');
+
   // PGlite's node filesystem creates only the leaf directory, so the parent
   // has to exist before it is handed the path.
   mkdirSync(dirname(dir), { recursive: true });

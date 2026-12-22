@@ -1,4 +1,4 @@
-import { createTestDatabase, ids, member, migrate, type Database } from '@rota/db';
+import { createTestDatabase, member, migrate, type Database } from '@rota/db';
 import { createAuth, type Auth } from '../src/modules/auth/auth.ts';
 import { createServer } from '../src/server.ts';
 import { seedMembers } from '@rota/db/seed-data';
@@ -28,7 +28,7 @@ export async function createHarness(): Promise<Harness> {
 export async function seedTeam(database: Database) {
   for (const person of seedMembers) {
     await database.db.insert(member).values({
-      id: ids.member(),
+      id: person.id,
       name: person.name,
       email: person.email,
       countryCode: person.countryCode,

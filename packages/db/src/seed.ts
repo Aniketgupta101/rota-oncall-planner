@@ -1,7 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { createDatabase } from './client.ts';
 import { migrate } from './migrate.ts';
-import { ids } from './ids.ts';
 import { member } from './schema.ts';
 import { seedMembers } from './seed-data.ts';
 
@@ -33,7 +32,7 @@ async function seed() {
     if (existing) {
       await db.update(member).set(fields).where(eq(member.id, existing.id));
     } else {
-      await db.insert(member).values({ id: ids.member(), email: person.email, ...fields });
+      await db.insert(member).values({ id: person.id, email: person.email, ...fields });
     }
   }
 
