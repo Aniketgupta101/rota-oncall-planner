@@ -44,7 +44,7 @@ Vercel and Neon accounts.
 - **Swap flow complete**: preview, request, accept, decline, cancel. An
   acceptance is re-checked and applied inside one transaction, and two partial
   unique indexes stop a second open request on the same shift.
-- **108 tests pass**, including 12 invariants over 400 randomised teams and
+- **111 tests pass**, including 12 invariants over 400 randomised teams and
   months, and HTTP tests that drive the real Hono app against a real database.
   The suite was run 15 consecutive times with no failures after a genuine flake
   was tracked down (see progress.md).
