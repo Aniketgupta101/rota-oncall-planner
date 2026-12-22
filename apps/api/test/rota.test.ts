@@ -125,7 +125,7 @@ describe('generating and storing a month', () => {
     // Nager.Date covers neither India nor these Gulf states.
     for (const code of ['IN', 'AE', 'SA']) {
       expect(byCountry.get(code)?.source).toBe('builtin');
-      expect(byCountry.get(code)?.note).toContain('does not cover');
+      expect(byCountry.get(code)?.note).toContain('not covered by Nager.Date');
     }
     // It does cover these.
     expect(byCountry.get('DE')?.source).toBe('nager');

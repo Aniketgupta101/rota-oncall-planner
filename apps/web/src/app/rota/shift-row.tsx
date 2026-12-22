@@ -42,7 +42,7 @@ export function ShiftRow({
         aria-pressed={selected}
         className={cx(
           'flex w-full items-center gap-4 px-5 py-3 text-left transition-colors',
-          selected ? 'bg-accent-soft' : 'hover:bg-sunken',
+          selected ? 'bg-accent-wash' : 'hover:bg-sunken',
         )}
       >
         {/* Viewer's own time: the column they scan down. */}
@@ -71,9 +71,9 @@ export function ShiftRow({
 
         <div className="flex shrink-0 items-center gap-1.5">
           {dayShift ? <Badge tone="neutral">Next day</Badge> : null}
-          {shift.isWeekendForAssignee ? <Badge tone="accent">Weekend</Badge> : null}
+          {shift.isWeekendForAssignee ? <Badge tone="weekend">Weekend</Badge> : null}
           {shift.isNightForAssignee ? <Badge tone="night">Night</Badge> : null}
-          {shift.isHolidayForAssignee ? <Badge tone="flag">Holiday</Badge> : null}
+          {shift.isHolidayForAssignee ? <Badge tone="holiday">Holiday</Badge> : null}
           {!shift.memberId ? <Badge tone="danger">Uncovered</Badge> : null}
         </div>
       </button>

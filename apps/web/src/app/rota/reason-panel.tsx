@@ -110,7 +110,7 @@ export function ReasonPanel({
               {blocked.map((c) => (
                 <li key={c.memberId} className="text-[12px]">
                   <span className="text-ink-muted">{c.memberName}</span>{' '}
-                  <span className="text-ink-faint">— {c.blockedBy}</span>
+                  <span className="text-ink-faint">{c.blockedBy}</span>
                 </li>
               ))}
             </ul>
@@ -118,8 +118,8 @@ export function ReasonPanel({
         ) : null}
 
         {shift.isHolidayForAssignee ? (
-          <p className="rounded-[6px] border border-flag-line bg-flag-soft px-3 py-2 text-[12px] text-flag">
-            <Badge tone="flag">Review</Badge>{' '}
+          <p className="rounded-[2px] border border-holiday bg-surface px-3 py-2 text-[12px] text-holiday">
+            <Badge tone="holiday">Review</Badge>{' '}
             <span className="ml-1">
               This person is on a public holiday. Nobody else could cover the slot.
             </span>

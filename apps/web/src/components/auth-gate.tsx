@@ -8,7 +8,7 @@ import { SkeletonRows } from './ui';
 
 /**
  * Keeps unauthenticated users out of the app shell. The API enforces this
- * too — this is only so the browser does not flash a signed-in layout at
+ * too. This is only so the browser does not flash a signed-in layout at
  * someone who is not signed in.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -22,7 +22,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (isPending) {
     return (
       <AppShell>
-        <div className="rounded-[10px] border border-line bg-surface">
+        <div className="rounded-[3px] border border-line bg-surface">
           <SkeletonRows rows={4} />
         </div>
       </AppShell>

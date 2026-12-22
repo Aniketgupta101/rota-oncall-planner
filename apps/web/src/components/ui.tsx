@@ -17,13 +17,13 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-1.5 rounded-[6px] border font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
-  const sizes = { sm: 'h-7 px-2.5 text-[13px]', md: 'h-9 px-3.5 text-[14px]' };
+    'inline-flex items-center justify-center gap-1.5 rounded-[2px] border font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed';
+  const sizes = { sm: 'h-[26px] px-2.5 text-[12.5px]', md: 'h-[34px] px-3 text-[13.5px]' };
   const variants = {
     primary: 'bg-accent border-accent text-white hover:bg-accent-hover hover:border-accent-hover',
-    secondary: 'bg-surface border-line-strong text-ink hover:bg-sunken',
-    ghost: 'bg-transparent border-transparent text-ink-muted hover:text-ink hover:bg-sunken',
-    danger: 'bg-surface border-line-strong text-danger hover:bg-danger-soft',
+    secondary: 'bg-surface border-line-strong text-ink hover:border-ink-faint',
+    ghost: 'bg-transparent border-transparent text-ink-muted hover:text-ink',
+    danger: 'bg-surface border-line-strong text-danger hover:border-danger',
   };
   return (
     <button className={cx(base, sizes[size], variants[variant], className)} {...rest}>
@@ -34,7 +34,7 @@ export function Button({
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx('rounded-[10px] border border-line bg-surface', className)} {...rest}>
+    <div className={cx('rounded-[3px] border border-line bg-surface', className)} {...rest}>
       {children}
     </div>
   );
@@ -50,10 +50,10 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-3.5">
+    <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
       <div>
-        <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-        {description ? <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p> : null}
+        <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
+        {description ? <p className="mt-0.5 text-[12.5px] text-ink-muted">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -61,27 +61,34 @@ export function CardHeader({
 }
 
 /**
- * Badges always carry a word. Colour alone would fail for anyone who cannot
- * distinguish these hues, and a rota is read quickly.
+ * A tag always carries a word. Colour alone would fail anyone who cannot
+ * separate these hues, and a rota gets read in a hurry.
+ *
+ * Deliberately not a filled pill. Thirty one rows each carrying two or three
+ * tinted pills turns the table into confetti and buries the one row that
+ * matters. A short rule in the state's colour, then the word, reads as
+ * annotation on a document instead.
  */
 export function Badge({
   tone = 'neutral',
   children,
 }: {
-  tone?: 'neutral' | 'accent' | 'flag' | 'night' | 'danger';
+  tone?: 'neutral' | 'accent' | 'weekend' | 'night' | 'holiday' | 'danger';
   children: ReactNode;
 }) {
   const tones = {
-    neutral: 'bg-sunken text-ink-muted border-line',
-    accent: 'bg-accent-soft text-accent border-accent-line',
-    flag: 'bg-flag-soft text-flag border-flag-line',
-    night: 'bg-night-soft text-night border-[#d5dcea]',
-    danger: 'bg-danger-soft text-danger border-[#eccbc9]',
+    neutral: 'text-ink-faint before:bg-line-strong',
+    accent: 'text-accent before:bg-accent',
+    weekend: 'text-weekend before:bg-weekend',
+    night: 'text-night before:bg-night',
+    holiday: 'text-holiday before:bg-holiday',
+    danger: 'text-danger before:bg-danger',
   };
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-[4px] border px-1.5 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap',
+        'inline-flex items-center gap-1 text-[11px] font-medium tracking-[0.02em] whitespace-nowrap uppercase',
+        "before:block before:h-[9px] before:w-[2px] before:content-['']",
         tones[tone],
       )}
     >
@@ -139,9 +146,9 @@ export function SkeletonRows({ rows = 5, className }: { rows?: number; className
       <span className="sr-only">Loading</span>
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-3">
-          <div className="h-3 w-24 animate-pulse rounded bg-sunken" />
-          <div className="h-3 w-40 animate-pulse rounded bg-sunken" />
-          <div className="ml-auto h-3 w-16 animate-pulse rounded bg-sunken" />
+          <div className="h-2.5 w-24 animate-pulse rounded-[1px] bg-sunken" />
+          <div className="h-2.5 w-40 animate-pulse rounded-[1px] bg-sunken" />
+          <div className="ml-auto h-2.5 w-16 animate-pulse rounded-[1px] bg-sunken" />
         </div>
       ))}
     </div>
@@ -187,15 +194,13 @@ export function Stat({
   const valueTone = {
     neutral: 'text-ink',
     accent: 'text-accent',
-    flag: 'text-flag',
+    flag: 'text-holiday',
     danger: 'text-danger',
   };
   return (
-    <div className="px-5 py-4">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.02em] text-ink-muted">
-        {label}
-      </p>
-      <p className={cx('mt-1.5 text-[26px] font-semibold leading-none tabular', valueTone[tone])}>
+    <div className="px-4 py-3.5">
+      <p className="col-head">{label}</p>
+      <p className={cx('mt-2 text-[22px] leading-none font-medium tabular', valueTone[tone])}>
         {value}
       </p>
       {detail ? <p className="mt-1.5 text-[12px] text-ink-faint">{detail}</p> : null}

@@ -33,11 +33,14 @@ function when(shift: Shift, viewerZone: string): string {
 export function RequestList({
   title,
   description,
+  empty,
   rows,
   viewerZone,
 }: {
   title: string;
   description: string;
+  /** What this list says when it holds nothing. Written, not derived. */
+  empty: { title: string; description: string };
   rows: SwapRow[];
   viewerZone: string;
 }) {
@@ -60,7 +63,7 @@ export function RequestList({
       ) : null}
 
       {rows.length === 0 ? (
-        <EmptyState title={`No ${title.toLowerCase()}`} description={description} />
+        <EmptyState title={empty.title} description={empty.description} />
       ) : (
         <ul className="divide-y divide-line">
           {rows.map((row) => {

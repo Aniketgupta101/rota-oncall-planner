@@ -17,10 +17,10 @@ import {
 } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 
-const sourceLabels: Record<string, { tone: 'accent' | 'flag' | 'danger'; label: string }> = {
+const sourceLabels: Record<string, { tone: 'accent' | 'holiday' | 'danger'; label: string }> = {
   nager: { tone: 'accent', label: 'From the holiday API' },
-  builtin: { tone: 'flag', label: 'Built-in fallback' },
-  manual: { tone: 'flag', label: 'Fallback plus your dates' },
+  builtin: { tone: 'holiday', label: 'Built-in fallback' },
+  manual: { tone: 'holiday', label: 'Fallback plus your dates' },
   none: { tone: 'danger', label: 'No data at all' },
 };
 
@@ -193,14 +193,14 @@ function Holidays() {
               {add.error ? (
                 <p
                   role="alert"
-                  className="rounded-[6px] border border-[#eccbc9] bg-danger-soft px-3 py-2 text-[12px] text-danger"
+                  className="rounded-[2px] border-l-2 border-danger bg-surface px-3 py-2 text-[12px] text-danger"
                 >
                   {add.error.message}
                 </p>
               ) : null}
 
               <Button type="submit" variant="primary" className="w-full" disabled={add.isPending}>
-                {add.isPending ? 'Adding…' : 'Add holiday'}
+                {add.isPending ? 'Adding' : 'Add holiday'}
               </Button>
             </form>
           </Card>

@@ -7,25 +7,25 @@ import { useTRPC } from '@/lib/trpc';
 
 /**
  * Country and timezone are offered together because picking a country alone is
- * not enough — the US and India both span choices a lead has to make
+ * not enough. The US and India both span choices a lead has to make
  * deliberately, and a wrong zone silently moves someone's shifts.
  */
 const places = [
-  { country: 'IN', timezone: 'Asia/Kolkata', label: 'India — Kolkata' },
-  { country: 'AE', timezone: 'Asia/Dubai', label: 'United Arab Emirates — Dubai' },
-  { country: 'SA', timezone: 'Asia/Riyadh', label: 'Saudi Arabia — Riyadh' },
-  { country: 'QA', timezone: 'Asia/Qatar', label: 'Qatar — Doha' },
-  { country: 'KW', timezone: 'Asia/Kuwait', label: 'Kuwait — Kuwait City' },
-  { country: 'BH', timezone: 'Asia/Bahrain', label: 'Bahrain — Manama' },
-  { country: 'OM', timezone: 'Asia/Muscat', label: 'Oman — Muscat' },
-  { country: 'GB', timezone: 'Europe/London', label: 'United Kingdom — London' },
-  { country: 'DE', timezone: 'Europe/Berlin', label: 'Germany — Berlin' },
-  { country: 'NL', timezone: 'Europe/Amsterdam', label: 'Netherlands — Amsterdam' },
-  { country: 'PL', timezone: 'Europe/Warsaw', label: 'Poland — Warsaw' },
-  { country: 'US', timezone: 'America/New_York', label: 'United States — New York' },
-  { country: 'US', timezone: 'America/Chicago', label: 'United States — Chicago' },
-  { country: 'US', timezone: 'America/Denver', label: 'United States — Denver' },
-  { country: 'US', timezone: 'America/Los_Angeles', label: 'United States — Los Angeles' },
+  { country: 'IN', timezone: 'Asia/Kolkata', label: 'India · Kolkata' },
+  { country: 'AE', timezone: 'Asia/Dubai', label: 'United Arab Emirates · Dubai' },
+  { country: 'SA', timezone: 'Asia/Riyadh', label: 'Saudi Arabia · Riyadh' },
+  { country: 'QA', timezone: 'Asia/Qatar', label: 'Qatar · Doha' },
+  { country: 'KW', timezone: 'Asia/Kuwait', label: 'Kuwait · Kuwait City' },
+  { country: 'BH', timezone: 'Asia/Bahrain', label: 'Bahrain · Manama' },
+  { country: 'OM', timezone: 'Asia/Muscat', label: 'Oman · Muscat' },
+  { country: 'GB', timezone: 'Europe/London', label: 'United Kingdom · London' },
+  { country: 'DE', timezone: 'Europe/Berlin', label: 'Germany · Berlin' },
+  { country: 'NL', timezone: 'Europe/Amsterdam', label: 'Netherlands · Amsterdam' },
+  { country: 'PL', timezone: 'Europe/Warsaw', label: 'Poland · Warsaw' },
+  { country: 'US', timezone: 'America/New_York', label: 'United States · New York' },
+  { country: 'US', timezone: 'America/Chicago', label: 'United States · Chicago' },
+  { country: 'US', timezone: 'America/Denver', label: 'United States · Denver' },
+  { country: 'US', timezone: 'America/Los_Angeles', label: 'United States · Los Angeles' },
 ];
 
 export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
@@ -104,7 +104,7 @@ export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel:
         {create.error ? (
           <p
             role="alert"
-            className="mt-4 rounded-[6px] border border-[#eccbc9] bg-danger-soft px-3 py-2 text-[13px] text-danger"
+            className="mt-4 rounded-[2px] border-l-2 border-danger bg-surface px-3 py-2 text-[13px] text-danger"
           >
             {create.error.message}
           </p>
@@ -112,7 +112,7 @@ export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel:
 
         <div className="mt-5 flex items-center gap-2">
           <Button type="submit" variant="primary" disabled={create.isPending}>
-            {create.isPending ? 'Adding…' : 'Add member'}
+            {create.isPending ? 'Adding' : 'Add member'}
           </Button>
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancel

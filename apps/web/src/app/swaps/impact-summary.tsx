@@ -27,15 +27,15 @@ export function ImpactSummary({
 }) {
   if (pending) {
     return (
-      <div className="rounded-[8px] border border-line bg-sunken px-3.5 py-3">
-        <p className="text-[13px] text-ink-muted">Checking what this would do…</p>
+      <div className="rounded-[2px] border border-line bg-sunken px-3.5 py-3">
+        <p className="text-[13px] text-ink-muted">Checking what this would do</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-[8px] border border-[#eccbc9] bg-danger-soft px-3.5 py-3">
+      <div className="rounded-[2px] border-l-2 border-danger bg-surface px-3.5 py-3">
         <p className="text-[13px] text-danger">{error}</p>
       </div>
     );
@@ -51,7 +51,7 @@ export function ImpactSummary({
         : `Makes the month less even (${impact.before.spreadScore} → ${impact.after.spreadScore}).`;
 
   return (
-    <div className="rounded-[8px] border border-line bg-sunken px-3.5 py-3">
+    <div className="rounded-[2px] border border-line bg-sunken px-3.5 py-3">
       <div className="flex items-center gap-2">
         {impact.allowed ? (
           <Badge tone="accent">Allowed</Badge>
@@ -67,7 +67,7 @@ export function ImpactSummary({
         <ul className="mt-2 space-y-1">
           {impact.violations.map((v, i) => (
             <li key={`${v.memberName}-${i}`} className="text-[13px] text-danger">
-              {v.memberName} — {v.rule}
+              {v.memberName}: {v.rule}
             </li>
           ))}
         </ul>

@@ -112,7 +112,7 @@ function Dashboard() {
             />
             <Stat
               label="Fairness spread"
-              value={spread ?? '—'}
+              value={spread ?? 'n/a'}
               tone={spread !== null && spread > 6 ? 'flag' : 'accent'}
               detail="Lower is fairer"
             />
@@ -163,7 +163,7 @@ function Dashboard() {
                       <td className="px-3 py-2.5 text-right tabular text-ink-muted">{row.night}</td>
                       <td className="px-5 py-2.5 text-right">
                         {row.holiday > 0 ? (
-                          <Badge tone="flag">{row.holiday}</Badge>
+                          <Badge tone="holiday">{row.holiday}</Badge>
                         ) : (
                           <span className="tabular text-ink-faint">0</span>
                         )}

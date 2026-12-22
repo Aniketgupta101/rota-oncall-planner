@@ -76,10 +76,10 @@ export function GeneratePanel({
             value={shiftsPerDay}
             onChange={(e) => setShiftsPerDay(Number(e.target.value))}
           >
-            <option value={1}>1 — one primary for 24 hours</option>
-            <option value={2}>2 — twelve-hour blocks</option>
-            <option value={3}>3 — eight-hour blocks</option>
-            <option value={4}>4 — six-hour blocks</option>
+            <option value={1}>1 per day, 24 hours each</option>
+            <option value={2}>2 per day, 12 hours each</option>
+            <option value={3}>3 per day, 8 hours each</option>
+            <option value={4}>4 per day, 6 hours each</option>
           </select>
         </Field>
 
@@ -97,14 +97,14 @@ export function GeneratePanel({
         {error ? (
           <p
             role="alert"
-            className="rounded-[6px] border border-[#eccbc9] bg-danger-soft px-3 py-2 text-[12px] text-danger"
+            className="rounded-[2px] border-l-2 border-danger bg-surface px-3 py-2 text-[12px] text-danger"
           >
             {error}
           </p>
         ) : null}
 
         {result && !pending ? (
-          <p className="rounded-[6px] border border-accent-line bg-accent-soft px-3 py-2 text-[12px] text-accent">
+          <p className="rounded-[2px] border border-accent bg-accent-wash px-3 py-2 text-[12px] text-accent">
             Generated {result.assignments} shifts. Fairness spread {result.fairness.spreadScore}
             {result.fairness.openSlots > 0
               ? `, ${result.fairness.openSlots} uncovered`
@@ -121,7 +121,7 @@ export function GeneratePanel({
             onGenerate({ year, month, referenceTimezone, shiftsPerDay, maxConsecutiveDays })
           }
         >
-          {pending ? 'Generating…' : hasRota ? 'Regenerate month' : 'Generate month'}
+          {pending ? 'Generating' : hasRota ? 'Regenerate month' : 'Generate month'}
         </Button>
       </div>
     </Card>

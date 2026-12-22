@@ -47,13 +47,22 @@ function Swaps() {
         <div className="space-y-5">
           <RequestList
             title="Waiting on you"
-            description="Someone has asked to take one of your shifts."
+            description="Swaps someone has asked you to agree to."
+            empty={{
+              title: 'Nothing to answer',
+              description: 'When a colleague asks to take one of your shifts, it will appear here.',
+            }}
             rows={incoming}
             viewerZone={viewerZone}
           />
           <RequestList
             title="Your requests"
             description="Swaps you have asked for."
+            empty={{
+              title: 'You have not asked for a swap',
+              description:
+                'Pick one of your shifts on the right and offer it in exchange for another.',
+            }}
             rows={outgoing}
             viewerZone={viewerZone}
           />

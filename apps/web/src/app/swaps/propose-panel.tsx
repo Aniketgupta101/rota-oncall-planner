@@ -77,7 +77,7 @@ export function ProposePanel({
   }
 
   const select =
-    'h-9 w-full rounded-[6px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink';
+    'h-9 w-full rounded-[2px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink';
 
   return (
     <Card>
@@ -118,7 +118,7 @@ export function ProposePanel({
             <option value="">Choose a shift to take</option>
             {theirs.map((s) => (
               <option key={s.id} value={s.id}>
-                {shiftLabel(s, viewerZone)} — {s.memberName}
+                {shiftLabel(s, viewerZone)}, {s.memberName}
               </option>
             ))}
           </select>
@@ -163,7 +163,7 @@ export function ProposePanel({
             })
           }
         >
-          {request.isPending ? 'Sending…' : 'Send request'}
+          {request.isPending ? 'Sending' : 'Send request'}
         </Button>
       </div>
     </Card>

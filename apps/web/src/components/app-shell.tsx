@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'rounded-[6px] px-2.5 py-1.5 text-[13px] font-medium transition-colors',
+                    'rounded-[2px] px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                     active ? 'bg-sunken text-ink' : 'text-ink-muted hover:text-ink',
                   )}
                 >

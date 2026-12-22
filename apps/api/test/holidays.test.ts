@@ -66,7 +66,7 @@ describe('resolveHolidays', () => {
     mockNager({ supported: ['DE', 'US'] });
     const { holidays, coverage } = await resolveHolidays(['IN'], 2026);
     expect(coverage[0]?.source).toBe('builtin');
-    expect(coverage[0]?.note).toContain('does not cover');
+    expect(coverage[0]?.note).toContain('not covered by Nager.Date');
     expect(holidays.some((h) => h.date === '2026-01-26')).toBe(true);
   });
 
@@ -146,7 +146,7 @@ describe('the cache must not disguise where data came from', () => {
     // the warning that India's dates are a fallback, which is the whole point.
     const second = await resolveHolidays(['IN'], 2026, { store });
     expect(second.coverage[0]?.source).toBe('builtin');
-    expect(second.coverage[0]?.note).toContain('does not cover');
+    expect(second.coverage[0]?.note).toContain('not covered by Nager.Date');
     expect(second.holidays).toEqual(first.holidays);
   });
 });

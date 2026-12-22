@@ -106,7 +106,7 @@ function describe(code: string, source: HolidaySource, manualCount: number): Cou
     return {
       countryCode: code,
       source: 'manual',
-      note: `${manualCount} date(s) added by the lead on top of the built-in list.`,
+      note: `using the built-in list plus ${manualCount} date${manualCount === 1 ? '' : 's'} added by hand.`,
     };
   }
   switch (source) {
@@ -116,15 +116,19 @@ function describe(code: string, source: HolidaySource, manualCount: number): Cou
       return {
         countryCode: code,
         source,
+        /*
+         * Written without a subject, because a client may list several
+         * countries that share a note rather than repeating it under each.
+         */
         note: needsManualLunarDates.includes(code as (typeof needsManualLunarDates)[number])
-          ? 'Nager.Date does not cover this country. Fixed national holidays are built in; lunar holidays such as Eid must be added by hand.'
-          : 'Nager.Date does not cover this country. Using the built-in fixed-date list.',
+          ? 'not covered by Nager.Date. Fixed national holidays are built in; lunar holidays such as Eid must be added by hand.'
+          : 'not covered by Nager.Date, using the built-in fixed-date list.',
       };
     default:
       return {
         countryCode: code,
         source: 'none',
-        note: 'No holiday data for this country. Members here will be treated as available every day.',
+        note: 'has no holiday data at all. Members there are treated as available every day.',
       };
   }
 }

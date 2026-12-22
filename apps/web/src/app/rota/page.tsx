@@ -51,7 +51,7 @@ function Rota() {
   return (
     <>
       <PageHeading
-        title={`Rota — ${monthLabel(year, month)}`}
+        title={monthLabel(year, month)}
         description={`Times shown in your timezone (${viewerZone}) and in each member's own.`}
         action={<MonthPicker year={year} month={month} />}
       />
