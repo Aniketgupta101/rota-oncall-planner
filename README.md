@@ -4,22 +4,26 @@ Generates a fair, explainable on-call rota for a support team spread across
 timezones, respecting each member's local weekend and local public holidays.
 
 A lead manages the team and generates the month on the web. Engineers see their
-own shifts in their own local time on mobile, and request swaps that only take
-effect when the other engineer accepts.
+own shifts in their own local time, and request swaps that only take effect
+when the other engineer accepts.
 
 ---
 
 ## Status
 
-| Part                    | State                                                                  |
-| ----------------------- | ---------------------------------------------------------------------- |
-| Rota engine             | Working, 77 tests, verified across 400 randomised months               |
-| API (Bun + Hono + tRPC) | Working: generate, swap preview, holiday coverage                      |
-| Persistence             | **Not built yet**                                                      |
-| Auth                    | **Not built yet** — procedure guards exist, context is unauthenticated |
-| Web app                 | **Not built yet**                                                      |
-| Mobile app              | **Not built yet**                                                      |
-| Deployment              | **Not built yet**                                                      |
+| Part                    | State                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| Rota engine             | Working — verified across 400 randomised teams and months                       |
+| API (Bun + Hono + tRPC) | Working — generate, swaps, members, holiday coverage                            |
+| Persistence             | Working — Drizzle; PGlite locally, Neon in production, same migrations          |
+| Auth                    | Working — Better Auth email/password; role read from the database every request |
+| Web app                 | Working — 7 routes; rota, team, holidays, swaps                                 |
+| Mobile app              | **Not built** — see [ASSUMPTIONS.md](ASSUMPTIONS.md) for the plan               |
+| Deployment              | **Not deployed** — config committed, needs Render, Vercel and Neon accounts     |
+
+111 tests pass, including 12 invariants over 400 randomised teams and months and
+HTTP tests that drive the real server against a real database. The suite was run
+15 consecutive times with no failures.
 
 See [docs/progress.md](docs/progress.md) for the detailed phase state.
 
@@ -47,7 +51,7 @@ password of at least 10 characters, and the account links itself to the seeded
 lead. Then pick a month and generate.
 
 No database server is needed locally: PGlite runs Postgres in-process and keeps
-its data in `packages/db/.data`, so a restart keeps everything.
+its data in `.data/` at the repo root, so a restart keeps everything.
 
 Check it is alive:
 
@@ -55,22 +59,25 @@ Check it is alive:
 curl http://localhost:3001/health
 ```
 
-Generate a rota for a five-person team across four regions:
+Generating a rota needs a lead session, because the team comes from the
+database rather than the request body — the brief requires the rota logic to
+live in the API, so a client cannot hand it a team. The quickest way to see it
+is the web app, but it works from the command line too:
 
 ```bash
-curl -X POST http://localhost:3001/trpc/rota.generate \
+# Sign up as the seeded lead and keep the session cookie.
+COOKIE=$(curl -s -D - -o /dev/null -X POST http://localhost:3001/api/auth/sign-up/email \
   -H 'content-type: application/json' \
-  -d '{
-    "config": { "year": 2026, "month": 3, "referenceTimezone": "UTC",
-                "shiftsPerDay": 1, "maxConsecutiveDays": 2 },
-    "members": [
-      { "id": "m1", "name": "Priya Nair",       "countryCode": "IN", "timezone": "Asia/Kolkata",     "active": true },
-      { "id": "m2", "name": "Omar Haddad",      "countryCode": "AE", "timezone": "Asia/Dubai",       "active": true },
-      { "id": "m3", "name": "Yusuf Al-Qahtani", "countryCode": "SA", "timezone": "Asia/Riyadh",      "active": true },
-      { "id": "m4", "name": "Lena Fischer",     "countryCode": "DE", "timezone": "Europe/Berlin",    "active": true },
-      { "id": "m5", "name": "Dana Whitfield",   "countryCode": "US", "timezone": "America/New_York", "active": true }
-    ]
-  }'
+  -d '{"name":"Maya Fernandes","email":"lead@rota.demo","password":"RotaDemo!2026"}' \
+  | grep -i '^set-cookie' | head -1 | sed 's/^[Ss]et-[Cc]ookie: //' | cut -d';' -f1 | tr -d '\r')
+
+curl -s -X POST http://localhost:3001/trpc/rota.generate \
+  -H 'content-type: application/json' -H "cookie: $COOKIE" \
+  -d '{"year":2027,"month":3,"referenceTimezone":"UTC","shiftsPerDay":1,"maxConsecutiveDays":2}'
+
+# Then read the stored month back.
+curl -s -G http://localhost:3001/trpc/rota.month -H "cookie: $COOKIE" \
+  --data-urlencode 'input={"year":2027,"month":3}'
 ```
 
 The response carries the month's assignments, a reason for every shift, a
@@ -91,11 +98,11 @@ data came from.
 ```
 apps/
   api/          Bun + Hono + tRPC. Owns all orchestration and I/O.
-  web/          Next.js, for the lead.            (not built yet)
-  mobile/       Expo React Native, for engineers. (not built yet)
+  web/          Next.js, for the lead and engineers.
+  mobile/       Expo React Native, for engineers. (not built)
 packages/
   rota-engine/  The scheduling and fairness model. Pure: no I/O, no clock.
-  db/           Drizzle schema and seed.          (not built yet)
+  db/           Drizzle schema, migrations and seed.
   shared/       Schemas and helpers shared by the clients.
 docs/           Architecture, decision records, build state.
 ```
@@ -126,6 +133,24 @@ design:
   changes and a flat penalty just punishes their timezone.
   ([ADR 0004](docs/adr/0004-night-load-scoring.md))
 
+## Swaps
+
+An engineer offers one of their shifts in exchange for another. Before anyone
+is asked, the API runs the engine over a copy of the month and reports what the
+swap would do to fairness and whether it breaks a hard rule — the clients only
+display that, they never compute it.
+
+Nothing moves until the other engineer accepts. On acceptance the request, its
+status, its expiry and both shifts are re-read **inside the transaction that
+applies the swap**, and the engine re-runs against the rota as it is now: a
+month can be regenerated between asking and answering, and a stale preview must
+never be committed. Each shift's weekend, night and holiday flags are
+recomputed for its new owner, because those depend on whose local calendar the
+shift lands in.
+
+Two partial unique indexes (`status = 'requested'`) let the database, not a
+check in application code, guarantee one open request per shift.
+
 ## Holidays
 
 Nager.Date **does not cover India, the UAE, Saudi Arabia, Qatar, Kuwait or
@@ -142,3 +167,6 @@ explains why that is the safer answer.
 - [docs/architecture.md](docs/architecture.md) — how it fits together
 - [docs/adr/](docs/adr/README.md) — decisions, with the measurements behind them
 - [ASSUMPTIONS.md](ASSUMPTIONS.md) — every open question and how it was closed
+- [docs/progress.md](docs/progress.md) — phase state, decisions, what the tests found
+- [docs/handoff.md](docs/handoff.md) — how to pick this up cold
+- [docs/recording-plan.md](docs/recording-plan.md) — shot plan for the 15-minute recording

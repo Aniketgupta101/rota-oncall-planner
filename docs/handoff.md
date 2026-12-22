@@ -3,17 +3,21 @@
 Read this first if you are picking this project up from another agent, another
 IDE, or after a context limit. Keep it accurate — update it whenever you stop.
 
-**Status as of 2026-12-21:** Phases 1–5 done. Engine, API, database, auth and
-the web app all work end to end against a running server.
-**Remaining: swaps (phase 6), mobile (phase 7), deployment (phase 8).**
+**Status as of 2026-12-22:** Phases 1–6 done. Engine, API, database, auth, the
+web app and the swap flow all work end to end against a running server.
+**Remaining: mobile (phase 7), deployment (phase 8).**
 
 **Repository:** https://github.com/Aniketgupta101/rota-oncall-planner (private;
 must be made public before submission).
 
-**Next concrete action:** the swap flow. Add `previewSwap`, `requestSwap` and
-`respondToSwap` to `apps/api/src/modules/rota/`. The engine's `previewSwap` and
-the `swap_request` table already exist. `respondToSwap` must re-run the preview
-against the current rota inside the same transaction that applies it.
+**Next concrete action:** the mobile app (phase 7). Four screens: sign-in, my
+upcoming shifts in local time, the team rota, and the swap flow.
+`rota.myUpcomingShifts` and the whole `swaps` router already return exactly what
+those screens need, so this is Expo Router, the Better Auth Expo plugin with
+SecureStore, and Metro configuration for workspace packages — no new API work.
+
+Deployment (phase 8) is config-complete and blocked only on the user's Render,
+Vercel and Neon accounts.
 
 ---
 
@@ -37,19 +41,29 @@ against the current rota inside the same transaction that applies it.
   every request, member CRUD, persisted generation, holiday resolution.
 - **Web app works**: dashboard, rota with dual timezones and the "why this
   person" panel, team management, holiday coverage.
-- **97 tests pass**, including 12 invariants over 400 randomised teams and
+- **Swap flow complete**: preview, request, accept, decline, cancel. An
+  acceptance is re-checked and applied inside one transaction, and two partial
+  unique indexes stop a second open request on the same shift.
+- **108 tests pass**, including 12 invariants over 400 randomised teams and
   months, and HTTP tests that drive the real Hono app against a real database.
-- Verified by hand against running servers: sign-up links to the seeded member,
-  generation returns 31 shifts with spread 3.5 and no uncovered slots.
+  The suite was run 15 consecutive times with no failures after a genuine flake
+  was tracked down (see progress.md).
+- Verified by hand against running servers: sign-up links to the seeded member
+  and reports `role: lead`; generating March 2027 returns 31 shifts, 0
+  uncovered, spread 5, weekend load 1 each; a swap previews, is refused as a
+  duplicate, is refused for the wrong person, and on acceptance exchanges
+  exactly two shifts with their flags recomputed for the new owners.
 - Typecheck clean in both packages under `strict` + `noUncheckedIndexedAccess`.
 
 Reproduce: `bun install && bun test && bun run typecheck`.
 
 ## 3. What is NOT done
 
-- **Swaps.** The engine computes impact and the `swap_request` table exists with
-  partial unique indexes preventing two open requests on one shift. The three
-  procedures and the UI are missing.
+- **The 15-minute recording.** Cannot be produced from here — it needs a screen
+  capture and a voice on the machine running the code. The shot plan, narration
+  beats, commands and demo accounts are in
+  [`recording-plan.md`](recording-plan.md); the take itself is the user's to
+  make.
 - **Mobile app.** Nothing started. `rota.myUpcomingShifts` already returns what
   its main screen needs.
 - **Deployment.** `apps/api/Dockerfile`, `render.yaml` and

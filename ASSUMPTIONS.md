@@ -27,6 +27,10 @@ forced by something I measured rather than guessed, the measurement is named.
 
 - **The night penalty scores nights already carried, not a flat charge per night shift.** With one 24-hour block at a UTC boundary, every member's local start hour is constant for the whole month: 05:30 Kolkata, 04:00 Dubai, 03:00 Riyadh, 01:00 Berlin, 19:00 New York. Four of five are therefore _permanently_ night and one never is. A flat per-night charge compounded and pushed work onto the one member it never applied to — measured 8/6/6/6/5 shifts. Scoring accumulated nights instead gives 7/6/6/6/6, which is optimal for 31 days across 5 people.
 - **A fairness spread is measured only across members who can receive that kind of shift.** The New York member can never be given a night slot at a UTC boundary, so including them reported a permanent unfairness no rota could fix. The headline score for the seeded team fell from 13 to 4 once scoped correctly.
+- **An accepted swap is re-checked inside the transaction that applies it, not trusted from the preview.** A rota can be regenerated, or another swap accepted, between asking and answering. `applySwap` re-reads the request, the status, the expiry and both shifts inside `db.transaction`, re-runs the engine against the rota _as it is now_, and recomputes each shift's weekend/night/holiday flags for its new owner. A test regenerates the month under an open request and asserts the acceptance is refused.
+- **Only one open request may exist per shift, enforced by the database rather than by a check.** Two partial unique indexes (`status = 'requested'`) do it. A read-then-insert would let two concurrent requests both pass the check; the index refuses the second and the API returns a conflict. Verified live: the duplicate came back `One of these shifts already has a swap request waiting.`
+- **The demo team has fixed member ids.** The generator breaks a score tie by member id, so random ids meant the same team and month could produce a _different_ rota in one database than another, and a reviewer comparing two runs would see a difference nothing explains. Members created through the API still get random ids.
+- **The local development database is anchored to the repo root, not the working directory.** `resolve('.data/rota')` is relative to the process's cwd, so `bun run db:seed` (which runs in `packages/db`) and the API (which runs in `apps/api`) silently used two different databases: the seeded team was present on the command line and absent in the running app. Found by signing in against a running server and getting `role: engineer, memberId: null` for the seeded lead. Now resolved from the module's own location.
 - **Consequence worth stating plainly: with a single 24-hour block, quiet hours can only be balanced, not avoided.** Genuinely avoiding 3 am pages needs split or follow-the-sun shifts, which is under "Not done" with a plan.
 - **Generation is deterministic.** Same input always yields the same rota; ties break on member id. Verified across 400 randomised teams and months.
 
@@ -66,19 +70,14 @@ _Configuration is committed and ready; the deployment itself has not been done._
 - Database: Neon free Postgres. Limits: an idle database suspends and the first query wakes it.
 - Migrations run at API boot. The schema is small and the database is managed, so this keeps code and schema in step without a separate release phase.
 - Test account: **lead@rota.demo**, password **RotaDemo!2026** — created by signing up with that address, which auto-links to the seeded lead member.
-- Mobile: not built.
+- Mobile: not built. Swaps are built and covered by tests on web and API.
 
 ## Not done
 
 Each item below is a deliberate cut, with how I would do it.
 
-- **Swap request and accept flow.** The engine already computes swap impact (`previewSwap`), and the `swap_request` table with its partial unique indexes is in place, so no two open requests can target the same shift. What is missing is the three procedures — `previewSwap`, `requestSwap`, `respondToSwap` — and the UI. `respondToSwap` must re-run the preview against the _current_ rota inside the same transaction that applies it, so a stale preview can never be committed.
 - **Mobile app (Expo).** Four screens: sign-in, my upcoming shifts in local time, the team rota, and the swap flow. `rota.myUpcomingShifts` already exists and returns exactly what the first screen needs. The work is Expo Router, the Better Auth Expo plugin with SecureStore, and Metro configuration for workspace packages.
 - **Deployment.** Config is committed; it needs Render, Vercel and Neon accounts to execute.
 - **Follow-the-sun shifts.** `shiftsPerDay` is already configurable, so the engine supports splitting a day. What is missing is choosing _which_ member covers which local window, which means scoring on local hour rather than only penalising night. This is the real fix for 3 am pages.
 - **Swap expiry sweep.** `expiresAt` is stored but nothing expires a stale request. A scheduled job, or a lazy check on read, would close them.
 - **Secondary on-call, leave and unavailability, ICS export, notifications, audit log.** None started. Leave would slot in as another hard constraint beside holidays; ICS export is a pure function over stored shifts.
-
-## Not done
-
-_To be completed before submission — each item needs a specific plan, not an apology._
