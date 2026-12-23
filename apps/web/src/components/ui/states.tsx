@@ -13,7 +13,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="px-5 py-12 text-center">
+    <div className="px-5 py-9 text-center sm:py-12">
       <p className="text-base font-semibold text-ink">{title}</p>
       <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-ink-muted">
         {description}
@@ -34,7 +34,7 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="px-5 py-10 text-center">
+    <div className="px-5 py-8 text-center sm:py-10">
       <p className="text-base font-semibold text-danger">{title}</p>
       {detail ? <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">{detail}</p> : null}
       {onRetry ? (
