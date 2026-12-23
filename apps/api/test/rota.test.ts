@@ -198,4 +198,12 @@ describe('generating and storing a month', () => {
     });
     expect(res.status).toBe(409);
   });
+
+  test('an impossible calendar date like Feb 30 is refused', async () => {
+    const res = await trpc(h, 'rota.addManualHoliday', {
+      cookie: leadCookie,
+      input: { countryCode: 'AE', date: '2027-02-30', name: 'Not a date' },
+    });
+    expect(res.status).toBe(400);
+  });
 });

@@ -38,6 +38,12 @@ async function json<T>(res: Response): Promise<T> {
 }
 
 describe('health and routing', () => {
+  test('GET / reports service status', async () => {
+    const res = await h.app.request('/');
+    expect(res.status).toBe(200);
+    expect((await json<{ status: string }>(res)).status).toBe('ok');
+  });
+
   test('GET /health reports ok', async () => {
     const res = await h.app.request('/health');
     expect(res.status).toBe(200);

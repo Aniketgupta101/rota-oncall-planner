@@ -33,6 +33,10 @@ export function createServer({ database, auth }: ServerDeps) {
     }),
   );
 
+  app.get('/', (c) =>
+    c.json({ service: 'rota-api', status: 'ok', health: '/health', trpc: '/trpc' }),
+  );
+
   app.get('/health', (c) => c.json({ status: 'ok', time: new Date().toISOString() }));
 
   app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));

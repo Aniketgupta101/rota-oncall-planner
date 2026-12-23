@@ -13,3 +13,4 @@ build/
 next-env.d.ts
 apps/mobile/dist/
 apps/mobile/.expo/
+.vercel
