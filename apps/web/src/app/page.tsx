@@ -64,7 +64,7 @@ function Dashboard() {
             <MonthPicker year={year} month={month} />
             <Link href={{ pathname: '/rota', query: { year, month } }} className="shrink-0">
               <Button variant={stored ? 'primary' : 'secondary'}>
-                {stored ? 'Open rota' : 'Set up rota'}
+                {stored ? 'Open rota' : isLead ? 'Set up rota' : 'View rota'}
               </Button>
             </Link>
           </div>

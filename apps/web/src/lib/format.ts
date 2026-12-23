@@ -94,13 +94,17 @@ export function formatApiError(message: string): string {
   try {
     const parsed = JSON.parse(trimmed) as unknown;
     if (!Array.isArray(parsed)) return message;
-    const issues = parsed
-      .map((item) =>
-        typeof item === 'object' && item !== null && 'message' in item
-          ? String((item as { message: unknown }).message)
-          : null,
-      )
-      .filter((m): m is string => Boolean(m && m.trim().length > 0));
+    const issues = [
+      ...new Set(
+        parsed
+          .map((item) =>
+            typeof item === 'object' && item !== null && 'message' in item
+              ? String((item as { message: unknown }).message)
+              : null,
+          )
+          .filter((m): m is string => Boolean(m && m.trim().length > 0)),
+      ),
+    ];
     return issues.length > 0 ? issues.join(' · ') : message;
   } catch {
     return message;
