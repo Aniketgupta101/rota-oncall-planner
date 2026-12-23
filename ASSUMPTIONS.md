@@ -65,20 +65,19 @@ Night-capable members end up with slightly **fewer total shifts** than members w
 
 ## Hosting
 
-_Configuration is committed and ready; the deployment itself has not been done._
-
-- API: Render, as a Docker container (`apps/api/Dockerfile`, `render.yaml`). Render has no native Bun runtime, hence the container. Limits: the free tier sleeps after inactivity and the first request afterwards takes roughly 30 seconds.
-- Web: Vercel (`apps/web/vercel.json`). `NEXT_PUBLIC_API_URL` must point at the deployed API; a production build refuses to start without it, so a deployed app cannot silently fall back to localhost.
-- Database: Neon free Postgres. Limits: an idle database suspends and the first query wakes it.
-- Migrations run at API boot. The schema is small and the database is managed, so this keeps code and schema in step without a separate release phase.
-- Test account: **lead@rota.demo**, password **RotaDemo!2026** — created by signing up with that address, which auto-links to the seeded lead member.
-- Mobile: built with Expo Router. Sign in with any seeded engineer, for example priya@rota.demo.
+- **API:** Railway (`https://rota-api-production-a36e3d07.up.railway.app`), deployed as a Docker container (`apps/api/Dockerfile`). Railway runs Bun natively in the container and exposes `/health` for health checks. Limits: Railway's Trial ($5 credit / 30 days) and ongoing Free plan ($5/month credit) sleep inactive containers after 5–10 minutes and wake on the next request; if credits exhaust in a billing cycle, services pause until reset.
+- **Web:** Vercel (`https://rota-oncall-web.vercel.app`), configured via `apps/web/vercel.json`. `NEXT_PUBLIC_API_URL` is baked into the production build and points at the Railway API; a production build refuses to start without it, so a deployed app cannot silently fall back to localhost.
+- **Database:** Neon free Postgres (provisioned via Vercel Marketplace). Limits: an idle compute suspends (scale-to-zero) and the first query afterwards wakes it (~1–2 seconds), and free tier caps monthly compute hours (~100 CU-hours) and storage.
+- **Cross-site cookies & CORS:** Because web (`vercel.app`) and API (`up.railway.app`) sit on different origins in production, `NODE_ENV=production` switches Better Auth session cookies to `SameSite=None; Secure; HttpOnly`, and `WEB_ORIGIN` is restricted to `https://rota-oncall-web.vercel.app`.
+- **Migrations & seed:** Migrations run automatically at API boot; the 8-member demo team (`seed.ts`) was seeded into Neon.
+- **Test accounts:** **lead@rota.demo** (lead, Maya Fernandes) and **priya@rota.demo** (engineer, Priya Nair) — password **RotaDemo!2026** (or create an account for any seeded engineer email via `/sign-in` on the web to auto-link).
+- **Mobile:** Built with Expo Router (`apps/mobile`). `apps/mobile/.env` and `apps/mobile/eas.json` point `EXPO_PUBLIC_API_URL` at `https://rota-api-production-a36e3d07.up.railway.app`. Sign in with **priya@rota.demo** / **RotaDemo!2026**.
 
 ## Not done
 
 Each item below is a deliberate cut, with how I would do it.
 
-- **Deployment.** Config is committed; it needs Render, Vercel and Neon accounts to execute.
+- **Mobile APK / Expo Go link.** `apps/mobile/eas.json` (`preview` APK profile) and `apps/mobile/.env` are configured for the live Railway API; generating the downloadable APK (`eas build -p android --profile preview`) needs an Expo (`eas login`) session.
 - **Follow-the-sun shifts.** `shiftsPerDay` is already configurable, so the engine supports splitting a day. What is missing is choosing _which_ member covers which local window, which means scoring on local hour rather than only penalising night. This is the real fix for 3 am pages.
 - **Swap expiry sweep.** `expiresAt` is stored but nothing expires a stale request. A scheduled job, or a lazy check on read, would close them.
 - **Secondary on-call, leave and unavailability, ICS export, notifications, audit log.** None started. Leave would slot in as another hard constraint beside holidays; ICS export is a pure function over stored shifts.

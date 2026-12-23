@@ -3,9 +3,11 @@
 Read this first if you are picking this project up from another agent, another
 IDE, or after a context limit. Keep it accurate — update it whenever you stop.
 
-**Status as of 2026-12-23:** Phases 1–7 done. Engine, API, database, auth, the
-web app, the swap flow and the mobile app all work end to end against a running
-server. **Remaining: deployment (phase 8) and the recording.**
+**Status as of 2026-12-23:** Phases 1–8 done. Engine, API, database, auth, the
+web app, the swap flow and the mobile app all work end to end, and the API
+(Railway), Web (Vercel), and Postgres database (Neon) are live and verified.
+**Remaining: EAS Android APK / Expo link (`eas login` + `eas build`), making the
+repo public, and the 15-minute recording.**
 
 **Repository:** https://github.com/Aniketgupta101/rota-oncall-planner (private;
 must be made public before submission).

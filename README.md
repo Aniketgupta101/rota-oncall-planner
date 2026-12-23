@@ -19,9 +19,14 @@ when the other engineer accepts.
 | Auth                    | Working — Better Auth email/password; role read from the database every request |
 | Web app                 | Working — 7 routes; rota, team, holidays, swaps                                 |
 | Mobile app              | Working, Expo Router: sign in, my shifts, team rota, swaps                      |
-| Deployment              | **Not deployed** — config committed, needs Render, Vercel and Neon accounts     |
+| Deployment              | Live — Web on Vercel, API on Railway, DB on Neon (`eas.json` ready for APK)     |
 
-115 tests pass, including 12 invariants over 400 randomised teams and months and
+**Live:** web <https://rota-oncall-web.vercel.app> · API
+<https://rota-api-production-a36e3d07.up.railway.app/health>. Sign in as
+`lead@rota.demo` (lead) or `priya@rota.demo` (engineer), password
+`RotaDemo!2026`.
+
+117 tests pass, including 12 invariants over 400 randomised teams and months and
 HTTP tests that drive the real server against a real database. The suite was run
 15 consecutive times with no failures.
 

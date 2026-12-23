@@ -58,7 +58,7 @@ goes to ASSUMPTIONS.md under "Not done" with a plan.
 | 5   | Web app                              | **done** | 7 routes, production build clean                                                  |
 | 6   | Swaps                                | **done** | preview, request, accept, decline, cancel; applied atomically, 11 tests           |
 | 7   | Mobile app                           | **done** | Expo Router, bearer-token sign-in, four screens                                   |
-| 8   | Deploy finalise                      | blocked  | config committed; needs Render, Vercel and Neon accounts                          |
+| 8   | Deploy finalise                      | **done** | API on Railway, Web on Vercel, DB seeded on Neon; `eas.json` ready for APK        |
 | 9   | README, ASSUMPTIONS, submission      | **done** | plus `recording-plan.md` for the 15-minute take                                   |
 
 ---
