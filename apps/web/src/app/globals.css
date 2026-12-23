@@ -1,60 +1,92 @@
 @import 'tailwindcss';
+@import '../styles/tokens.css';
 
 /*
- * Design tokens.
- *
- * The reference is a dense operations tool, not a marketing page: a lead scans
- * 31 rows of times looking for the one that is wrong. So the surface stays out
- * of the way. Near-square corners, hairline rules instead of shadows, one
- * accent, and colour reserved for state. Nothing is tinted for decoration.
+ * Tailwind's theme, mapped onto the tokens so a utility class and a stylesheet
+ * rule resolve to the same value, and both follow the theme.
  */
-@theme {
-  --color-canvas: #f5f5f3;
-  --color-surface: #ffffff;
-  --color-sunken: #efefec;
+@theme inline {
+  --color-canvas: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
 
-  --color-ink: #15161a;
-  --color-ink-muted: #5c5f66;
-  --color-ink-faint: #8b8e95;
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-inverse: var(--ink-inverse);
 
-  --color-line: #e0e0dc;
-  --color-line-strong: #c9c9c4;
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
 
-  /* One accent, used for the primary action and the current page. */
-  --color-accent: #1c4f7c;
-  --color-accent-hover: #163f63;
-  --color-accent-wash: #eef3f8;
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-weak: var(--accent-weak);
+  --color-accent-line: var(--accent-line);
+  --color-on-accent: var(--on-accent);
 
-  /* State colours. Each is always paired with a word, never used alone. */
-  --color-weekend: #6b4b9a;
-  --color-night: #2a4a63;
-  --color-holiday: #8a5a12;
-  --color-danger: #9a2724;
+  --color-weekend: var(--weekend);
+  --color-night: var(--night);
+  --color-holiday: var(--holiday);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
 
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
 
-  --radius-sm: 1px;
-  --radius: 2px;
-  --radius-lg: 3px;
+  /*
+   * Two steps of rounding, both small. A rota is a document, and a document
+   * has corners.
+   */
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-lg: 4px;
+
+  /*
+   * The display sizes grow with the viewport; everything that sits in a table
+   * stays put, because a row that reflows while you read it is worse than a
+   * row that is slightly small.
+   */
+  --text-micro: 10.5px;
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-base: 13.5px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: clamp(19px, 1.2vw + 15px, 22px);
+  --text-display: clamp(23px, 2.2vw + 16px, 30px);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 13.5px;
-    line-height: 1.45;
+    font-size: var(--text-base);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Times sit in columns and get compared, so digits must not change width. */
-  time,
+  /* Times and counts are compared down a column, so digits must not jog. */
   .tabular {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -65,30 +97,42 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.015em;
+    text-wrap: balance;
+    letter-spacing: -0.018em;
     font-weight: 600;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
-    border-radius: 0;
   }
 
   ::selection {
-    background: #dfe7ef;
+    background: var(--color-accent-weak);
+    color: var(--color-ink);
+  }
+
+  /* Keeps a long member name or note from pushing a row sideways. */
+  p,
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
   }
 }
 
 @layer components {
-  .field-label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+  /*
+   * The small capitalised label above a group. Mono, because it sits over data
+   * and the two should feel like one system.
+   */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-ink-faint);
-    margin-bottom: 5px;
   }
 
   .input {
@@ -96,13 +140,20 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius);
-    padding: 7px 9px;
-    font-size: 13.5px;
+    padding: 8px 10px;
+    font-size: var(--text-base);
     color: var(--color-ink);
+    transition:
+      border-color 150ms ease-out,
+      background-color 150ms ease-out;
   }
 
   .input::placeholder {
     color: var(--color-ink-faint);
+  }
+
+  .input:hover:not(:disabled) {
+    border-color: var(--color-ink-faint);
   }
 
   .input:focus {
@@ -114,15 +165,25 @@
     border-color: var(--color-danger);
   }
 
-  /*
-   * Column heading for the dense tables. Small, spaced, quiet: it labels the
-   * data without competing with it.
-   */
-  .col-head {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--color-ink-faint);
+  /* A native select needs its own arrow once the border is restyled. */
+  .select {
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-ink-faint) 50%),
+      linear-gradient(135deg, var(--color-ink-faint) 50%, transparent 50%);
+    background-position:
+      calc(100% - 15px) calc(50% + 1px),
+      calc(100% - 10px) calc(50% + 1px);
+    background-size:
+      5px 5px,
+      5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 30px;
+  }
+
+  /* Lets a dense table scroll sideways without the page doing so. */
+  .scroll-x {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
 }

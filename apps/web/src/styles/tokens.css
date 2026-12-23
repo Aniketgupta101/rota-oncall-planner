@@ -1,0 +1,115 @@
+/*
+ * Tokens.
+ *
+ * The room this interface is read in: an engineer checking, on a phone at
+ * 7am, whether they are on call tonight, and a lead scanning thirty one rows
+ * for the one that is wrong. So the surface recedes and the data carries the
+ * page. Neutrals are warmed very slightly so white does not read clinical,
+ * there is exactly one accent, and the four state colours are reserved for
+ * state and never used for decoration.
+ *
+ * Everything is declared here as raw values, then mapped to Tailwind's theme
+ * in globals.css. A colour used anywhere else in the codebase is a bug.
+ */
+
+:root {
+  color-scheme: light;
+
+  --paper: #f6f6f3;
+  --surface: #ffffff;
+  --surface-sunken: #efefeb;
+  --surface-raised: #ffffff;
+
+  --ink: #17191a;
+  --ink-muted: #585e60;
+  --ink-faint: #878d8e;
+  --ink-inverse: #ffffff;
+
+  --line: #e3e3dd;
+  --line-strong: #c9cac3;
+
+  --accent: #0f5257;
+  --accent-hover: #0a3d41;
+  --accent-weak: #e7eff0;
+  --accent-line: #a9c8ca;
+  --on-accent: #ffffff;
+
+  --weekend: #6b4a9c;
+  --night: #35506e;
+  --holiday: #8d5a10;
+  --danger: #a32b25;
+  --success: #2f6b43;
+
+  --focus-ring: var(--accent);
+  --overlay-shadow: 0 1px 2px rgb(23 25 26 / 0.06), 0 8px 24px rgb(23 25 26 / 0.08);
+}
+
+/*
+ * Dark is a second design, not an inversion. The canvas is a warm near-black
+ * so it does not glow on an OLED phone at night, the accent is lifted until it
+ * carries the same weight it has on paper, and the state colours are
+ * desaturated so four of them can sit in one row without shouting.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --paper: #121412;
+    --surface: #1a1d1b;
+    --surface-sunken: #232724;
+    --surface-raised: #202322;
+
+    --ink: #eceeec;
+    --ink-muted: #a7adaa;
+    --ink-faint: #797f7c;
+    --ink-inverse: #0b1211;
+
+    --line: #2b2f2c;
+    --line-strong: #3e433f;
+
+    --accent: #5bb5ac;
+    --accent-hover: #78c9c1;
+    --accent-weak: #16302e;
+    --accent-line: #2f5b57;
+    --on-accent: #07211f;
+
+    --weekend: #b49ae0;
+    --night: #8bb0d6;
+    --holiday: #d9a25a;
+    --danger: #e38b85;
+    --success: #7fc295;
+
+    --overlay-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #121412;
+  --surface: #1a1d1b;
+  --surface-sunken: #232724;
+  --surface-raised: #202322;
+
+  --ink: #eceeec;
+  --ink-muted: #a7adaa;
+  --ink-faint: #797f7c;
+  --ink-inverse: #0b1211;
+
+  --line: #2b2f2c;
+  --line-strong: #3e433f;
+
+  --accent: #5bb5ac;
+  --accent-hover: #78c9c1;
+  --accent-weak: #16302e;
+  --accent-line: #2f5b57;
+  --on-accent: #07211f;
+
+  --weekend: #b49ae0;
+  --night: #8bb0d6;
+  --holiday: #d9a25a;
+  --danger: #e38b85;
+  --success: #7fc295;
+
+  --overlay-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+}

@@ -1,14 +1,15 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AuthGate } from '@/components/auth-gate';
-import { PageHeading } from '@/components/app-shell';
-import { MonthPicker, useSelectedMonth } from '@/components/month-picker';
-import { HolidayCoverageNotice } from '@/components/holiday-coverage-notice';
-import { GeneratePanel } from './generate-panel';
-import { ShiftRow } from './shift-row';
-import { ReasonPanel, type SelectedShift } from './reason-panel';
+import { AuthGate } from '@/components/layout/auth-gate';
+import { PageHeader } from '@/components/layout';
+import { MonthPicker, useSelectedMonth } from '@/components/rota/month-picker';
+import { HolidayCoverageNotice } from '@/components/holidays/coverage-notice';
+import { GeneratePanel } from '@/components/rota/generate-panel';
+import { ShiftRow } from '@/components/rota/shift-row';
+import { ReasonPanel, type SelectedShift } from '@/components/rota/reason-panel';
 import { Badge, Card, CardHeader, EmptyState, ErrorState, SkeletonRows } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 import { monthLabel, viewerTimeZone } from '@/lib/format';
@@ -50,22 +51,44 @@ function Rota() {
 
   return (
     <>
-      <PageHeading
+      <PageHeader
         title={monthLabel(year, month)}
-        description={`Times shown in your timezone (${viewerZone}) and in each member's own.`}
+        description={`On-call rota. Times in your timezone (${viewerZone}) and in each member's own.`}
         action={<MonthPicker year={year} month={month} />}
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-5">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5">
+        <div className="min-w-0 space-y-4">
           {coverage.data ? <HolidayCoverageNotice coverage={coverage.data} /> : null}
+
+          {/*
+            On a phone the sidebar is a long scroll away, so the explanation for
+            the row just tapped is brought up here instead of being left behind.
+          */}
+          <AnimatePresence initial={false}>
+            {selected ? (
+              <motion.div
+                key="inline-reason"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden lg:hidden"
+              >
+                <ReasonPanel
+                  shift={selected}
+                  viewerZone={viewerZone}
+                  onClose={() => setSelected(null)}
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
           <Card>
             <CardHeader
               title="Shifts"
               description={
                 stored
-                  ? `${shifts.length} slots${openCount > 0 ? `, ${openCount} uncovered` : ', all covered'}`
+                  ? `${shifts.length} slots, ${openCount > 0 ? `${openCount} uncovered` : 'all covered'}`
                   : 'Not generated yet'
               }
               action={
@@ -86,19 +109,24 @@ function Rota() {
                 title={`Nothing scheduled for ${monthLabel(year, month)}`}
                 description={
                   isLead
-                    ? 'Set the coverage this month needs, then generate. Each shift will record why it went to that person.'
+                    ? 'Set the coverage this month needs, then generate. Every shift records why it went to that person.'
                     : 'Your lead has not generated this month yet.'
                 }
               />
             ) : (
               <ul className="divide-y divide-line">
-                {shifts.map((shift) => (
+                {shifts.map((shift, index) => (
                   <ShiftRow
                     key={shift.id}
                     shift={shift}
+                    index={index}
                     viewerZone={viewerZone}
                     selected={selected?.id === shift.id}
-                    onSelect={() => setSelected(shift as SelectedShift)}
+                    onSelect={() =>
+                      setSelected((current) =>
+                        current?.id === shift.id ? null : (shift as SelectedShift),
+                      )
+                    }
                   />
                 ))}
               </ul>
@@ -106,7 +134,8 @@ function Rota() {
           </Card>
         </div>
 
-        <div className="space-y-5">
+        {/* The sidebar follows the reader down a long month. */}
+        <div className="space-y-4 lg:sticky lg:top-[72px] lg:self-start">
           {isLead ? (
             <GeneratePanel
               year={year}
@@ -119,7 +148,9 @@ function Rota() {
             />
           ) : null}
 
-          <ReasonPanel shift={selected} viewerZone={viewerZone} />
+          <div className="hidden lg:block">
+            <ReasonPanel shift={selected} viewerZone={viewerZone} />
+          </div>
         </div>
       </div>
     </>

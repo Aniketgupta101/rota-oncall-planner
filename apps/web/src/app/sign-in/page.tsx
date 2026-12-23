@@ -1,14 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { signIn, signUp } from '@/lib/auth-client';
-import { Button, Field } from '@/components/ui';
+import { Button, Field, InlineError } from '@/components/ui';
 
 type Mode = 'sign-in' | 'sign-up';
 
 export default function SignInPage() {
-  const router = useRouter();
   const [mode, setMode] = useState<Mode>('sign-in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -43,25 +41,26 @@ export default function SignInPage() {
       return;
     }
 
-    router.push('/');
-    router.refresh();
+    // Full navigation ensures AuthGate reads the freshly set session cookie
+    // rather than racing Better Auth's in-memory session signal.
+    window.location.assign('/');
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-6 py-12">
+    <div className="flex min-h-[100svh] items-center justify-center px-5 py-10 sm:px-6 sm:py-12">
       <div className="w-full max-w-[380px]">
         <div className="mb-7">
-          <h1 className="text-[20px] font-semibold tracking-tight text-ink">Rota</h1>
-          <p className="mt-1 text-[13px] text-ink-muted">
+          <h1 className="text-xl font-semibold tracking-tight text-ink">Rota</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             On-call scheduling for teams spread across timezones.
           </p>
         </div>
 
-        <div className="rounded-[3px] border border-line bg-surface p-5">
-          <h2 className="text-[15px] font-semibold text-ink">
+        <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-5 sm:p-6">
+          <h2 className="text-md font-semibold text-ink">
             {mode === 'sign-in' ? 'Sign in' : 'Create an account'}
           </h2>
-          <p className="mt-0.5 mb-5 text-[13px] text-ink-muted">
+          <p className="mt-0.5 mb-5 text-sm text-ink-muted">
             {mode === 'sign-in'
               ? 'Use the email address your lead added to the team.'
               : 'Use the email address your lead added, so your shifts are linked to you.'}
@@ -70,58 +69,60 @@ export default function SignInPage() {
           <form onSubmit={submit} className="space-y-4">
             {mode === 'sign-up' ? (
               <Field label="Name">
-                <input
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  autoComplete="name"
-                />
+                {(field) => (
+                  <input
+                    {...field}
+                    className="input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    autoComplete="name"
+                  />
+                )}
               </Field>
             ) : null}
 
             <Field label="Email">
-              <input
-                className="input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-              />
+              {(field) => (
+                <input
+                  {...field}
+                  className="input"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              )}
             </Field>
 
             <Field
               label="Password"
               hint={mode === 'sign-up' ? 'At least 10 characters.' : undefined}
             >
-              <input
-                className="input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={mode === 'sign-up' ? 10 : undefined}
-                autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
-              />
+              {(field) => (
+                <input
+                  {...field}
+                  className="input"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={mode === 'sign-up' ? 10 : undefined}
+                  autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+                />
+              )}
             </Field>
 
-            {error ? (
-              <p
-                role="alert"
-                className="rounded-[2px] border-l-2 border-danger bg-surface px-3 py-2 text-[13px] text-danger"
-              >
-                {error}
-              </p>
-            ) : null}
+            {error ? <InlineError message={error} /> : null}
 
-            <Button type="submit" variant="primary" className="w-full" disabled={busy || !ready}>
+            <Button type="submit" variant="primary" block disabled={busy || !ready}>
               {busy ? 'Signing in' : mode === 'sign-in' ? 'Sign in' : 'Create account'}
             </Button>
           </form>
         </div>
 
-        <p className="mt-4 text-center text-[13px] text-ink-muted">
+        <p className="mt-4 text-center text-sm text-ink-muted">
           {mode === 'sign-in' ? 'No account yet?' : 'Already have an account?'}{' '}
           <button
             type="button"

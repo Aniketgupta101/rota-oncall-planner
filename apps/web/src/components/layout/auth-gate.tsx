@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { AppShell } from './app-shell';
-import { SkeletonRows } from './ui';
+import { SkeletonRows } from '@/components/ui';
 
 /**
  * Keeps unauthenticated users out of the app shell. The API enforces this
@@ -22,7 +22,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (isPending) {
     return (
       <AppShell>
-        <div className="rounded-[3px] border border-line bg-surface">
+        <div className="rounded-[var(--radius)] border border-line bg-surface">
           <SkeletonRows rows={4} />
         </div>
       </AppShell>

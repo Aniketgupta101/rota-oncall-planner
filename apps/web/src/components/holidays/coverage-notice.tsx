@@ -30,19 +30,19 @@ export function HolidayCoverageNotice({ coverage }: { coverage: Coverage[] }) {
         missingEntirely ? 'border-danger' : 'border-holiday'
       }`}
     >
-      <p className={`col-head ${missingEntirely ? 'text-danger' : 'text-holiday'}`}>
+      <p className={`eyebrow ${missingEntirely ? 'text-danger' : 'text-holiday'}`}>
         Holiday data to check
       </p>
 
       <ul className="mt-2 space-y-1.5">
         {[...grouped].map(([note, codes]) => (
-          <li key={note} className="text-[12.5px] leading-relaxed text-ink-muted">
+          <li key={note} className="text-sm leading-relaxed text-ink-muted">
             <span className="tabular font-medium text-ink">{codes.join(', ')}</span> {note}
           </li>
         ))}
       </ul>
 
-      <p className="mt-2 text-[12px] text-ink-faint">
+      <p className="mt-2 text-xs text-ink-faint">
         Add the missing dates on the Holidays page, then generate again.
       </p>
     </div>

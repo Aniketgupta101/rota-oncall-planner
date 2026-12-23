@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, CardHeader, EmptyState } from '@/components/ui';
+import { Button, Card, CardHeader, EmptyState, Field, InlineError } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 import { dateOnly, timeOnly, zoneLabel } from '@/lib/format';
-import { ImpactSummary } from './impact-summary';
+import { ImpactSummary } from '@/components/swaps/impact-summary';
 
 type Shift = {
   id: string;
@@ -76,67 +76,61 @@ export function ProposePanel({
     );
   }
 
-  const select =
-    'h-9 w-full rounded-[2px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink';
-
   return (
     <Card>
       <CardHeader
         title="Propose a swap"
         description="Nothing moves until the other engineer agrees."
       />
-      <div className="space-y-4 px-5 py-4">
-        <div>
-          <label htmlFor="my-shift" className="mb-1.5 block text-[13px] font-medium text-ink">
-            My shift
-          </label>
-          <select
-            id="my-shift"
-            className={select}
-            value={myShiftId}
-            onChange={(e) => setMyShiftId(e.target.value)}
-          >
-            <option value="">Choose one of your shifts</option>
-            {mine.map((s) => (
-              <option key={s.id} value={s.id}>
-                {shiftLabel(s, viewerZone)}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="space-y-4 px-4 py-4">
+        <Field label="My shift">
+          {(field) => (
+            <select
+              {...field}
+              className="input select"
+              value={myShiftId}
+              onChange={(e) => setMyShiftId(e.target.value)}
+            >
+              <option value="">Choose one of your shifts</option>
+              {mine.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {shiftLabel(s, viewerZone)}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
 
-        <div>
-          <label htmlFor="their-shift" className="mb-1.5 block text-[13px] font-medium text-ink">
-            In exchange for
-          </label>
-          <select
-            id="their-shift"
-            className={select}
-            value={theirShiftId}
-            onChange={(e) => setTheirShiftId(e.target.value)}
-          >
-            <option value="">Choose a shift to take</option>
-            {theirs.map((s) => (
-              <option key={s.id} value={s.id}>
-                {shiftLabel(s, viewerZone)}, {s.memberName}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Field label="In exchange for">
+          {(field) => (
+            <select
+              {...field}
+              className="input select"
+              value={theirShiftId}
+              onChange={(e) => setTheirShiftId(e.target.value)}
+            >
+              <option value="">Choose a shift to take</option>
+              {theirs.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {shiftLabel(s, viewerZone)}, {s.memberName}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
 
-        <div>
-          <label htmlFor="swap-message" className="mb-1.5 block text-[13px] font-medium text-ink">
-            Note <span className="font-normal text-ink-faint">optional</span>
-          </label>
-          <input
-            id="swap-message"
-            className={select}
-            maxLength={280}
-            placeholder="Why you are asking"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
-        </div>
+        <Field label="Note" hint="Optional. The other engineer sees this with the request.">
+          {(field) => (
+            <input
+              {...field}
+              className="input"
+              maxLength={280}
+              placeholder="Why you are asking"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+          )}
+        </Field>
 
         {ready ? (
           <ImpactSummary
@@ -146,14 +140,11 @@ export function ProposePanel({
           />
         ) : null}
 
-        {request.error ? (
-          <p role="alert" className="text-[13px] text-danger">
-            {request.error.message}
-          </p>
-        ) : null}
+        {request.error ? <InlineError message={request.error.message} /> : null}
 
         <Button
           variant="primary"
+          block
           disabled={!ready || request.isPending || preview.data?.allowed !== true}
           onClick={() =>
             request.mutate({

@@ -2,14 +2,14 @@
 
 import { Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AuthGate } from '@/components/auth-gate';
-import { PageHeading } from '@/components/app-shell';
-import { MonthPicker, useSelectedMonth } from '@/components/month-picker';
+import { AuthGate } from '@/components/layout/auth-gate';
+import { PageHeader } from '@/components/layout';
+import { MonthPicker, useSelectedMonth } from '@/components/rota/month-picker';
 import { Card, CardHeader, EmptyState, ErrorState, SkeletonRows } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 import { monthLabel, viewerTimeZone } from '@/lib/format';
-import { ProposePanel } from './propose-panel';
-import { RequestList } from './request-list';
+import { ProposePanel } from '@/components/swaps/propose-panel';
+import { RequestList } from '@/components/swaps/request-list';
 
 export default function SwapsPage() {
   return (
@@ -37,14 +37,14 @@ function Swaps() {
 
   return (
     <>
-      <PageHeading
+      <PageHeader
         title="Swaps"
         description={`Times shown in your timezone (${viewerZone}).`}
         action={<MonthPicker year={year} month={month} />}
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-5">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="space-y-4 sm:space-y-5">
           <RequestList
             title="Waiting on you"
             description="Swaps someone has asked you to agree to."
@@ -61,14 +61,14 @@ function Swaps() {
             empty={{
               title: 'You have not asked for a swap',
               description:
-                'Pick one of your shifts on the right and offer it in exchange for another.',
+                'Offer one of your shifts in exchange for another and the request will show up here.',
             }}
             rows={outgoing}
             viewerZone={viewerZone}
           />
         </div>
 
-        <div>
+        <div className="lg:sticky lg:top-[72px]">
           {me.isPending || monthQuery.isPending ? (
             <SkeletonRows rows={4} />
           ) : monthQuery.isError ? (

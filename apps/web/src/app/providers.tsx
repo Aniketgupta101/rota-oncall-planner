@@ -6,6 +6,7 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import type { AppRouter } from '@rota/api/router';
 import { TRPCProvider } from '@/lib/trpc';
 import { apiUrl } from '@/lib/env';
+import { MotionProvider } from '@/components/layout';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -37,7 +38,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </TRPCProvider>
     </QueryClientProvider>
   );

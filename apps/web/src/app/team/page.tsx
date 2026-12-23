@@ -2,18 +2,12 @@
 
 import { Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AuthGate } from '@/components/auth-gate';
-import { PageHeading } from '@/components/app-shell';
-import { MemberForm } from './member-form';
-import {
-  Badge,
-  Button,
-  Card,
-  CardHeader,
-  EmptyState,
-  ErrorState,
-  SkeletonRows,
-} from '@/components/ui';
+import { AuthGate } from '@/components/layout/auth-gate';
+import { PageHeader } from '@/components/layout';
+import { AnimatePresence, motion } from 'motion/react';
+import { MemberForm } from '@/components/team/member-form';
+import { MemberList } from '@/components/team/member-list';
+import { Button, Card, CardHeader, EmptyState, ErrorState, SkeletonRows } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 
 export default function TeamPage() {
@@ -49,7 +43,7 @@ function Team() {
 
   return (
     <>
-      <PageHeading
+      <PageHeader
         title="Team"
         description={
           isLead
@@ -65,16 +59,26 @@ function Team() {
         }
       />
 
-      <div className="space-y-5">
-        {adding ? (
-          <MemberForm
-            onDone={() => {
-              setAdding(false);
-              invalidate();
-            }}
-            onCancel={() => setAdding(false)}
-          />
-        ) : null}
+      <div className="space-y-4 sm:space-y-5">
+        <AnimatePresence initial={false}>
+          {adding ? (
+            <motion.div
+              key="member-form"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
+              <MemberForm
+                onDone={() => {
+                  setAdding(false);
+                  invalidate();
+                }}
+                onCancel={() => setAdding(false)}
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
 
         <Card>
           <CardHeader title="Members" description={`${active.length} active of ${rows.length}`} />
@@ -100,66 +104,18 @@ function Team() {
               }
             />
           ) : (
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="border-b border-line text-left text-[12px] text-ink-muted">
-                  <th className="px-5 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Based in</th>
-                  <th className="px-3 py-2 font-medium">Timezone</th>
-                  <th className="px-3 py-2 font-medium">Role</th>
-                  {isLead ? <th className="px-5 py-2 text-right font-medium">Actions</th> : null}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {rows.map((m) => (
-                  <tr key={m.id} className={m.active ? '' : 'opacity-55'}>
-                    <td className="px-5 py-2.5">
-                      <p className="font-medium text-ink">{m.name}</p>
-                      <p className="text-[12px] text-ink-faint">{m.email}</p>
-                    </td>
-                    <td className="px-3 py-2.5 text-ink-muted">{m.countryCode}</td>
-                    <td className="px-3 py-2.5 text-ink-muted">{m.timezone}</td>
-                    <td className="px-3 py-2.5">
-                      <Badge tone={m.role === 'lead' ? 'accent' : 'neutral'}>
-                        {m.role === 'lead' ? 'Lead' : 'Engineer'}
-                      </Badge>
-                      {!m.active ? (
-                        <span className="ml-1.5">
-                          <Badge tone="neutral">Inactive</Badge>
-                        </span>
-                      ) : null}
-                    </td>
-                    {isLead ? (
-                      <td className="px-5 py-2.5 text-right">
-                        {m.active ? (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            disabled={deactivate.isPending}
-                            onClick={() => deactivate.mutate({ id: m.id })}
-                          >
-                            Deactivate
-                          </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            disabled={reactivate.isPending}
-                            onClick={() => reactivate.mutate({ id: m.id })}
-                          >
-                            Reactivate
-                          </Button>
-                        )}
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <MemberList
+              members={rows}
+              canEdit={isLead}
+              busy={deactivate.isPending || reactivate.isPending}
+              onDeactivate={(id) => deactivate.mutate({ id })}
+              onReactivate={(id) => reactivate.mutate({ id })}
+            />
           )}
         </Card>
 
         {isLead ? (
-          <p className="text-[12px] text-ink-faint">
+          <p className="text-xs text-ink-faint">
             Deactivating keeps a member&rsquo;s past shifts intact; they are simply left out of
             future rotas.
           </p>

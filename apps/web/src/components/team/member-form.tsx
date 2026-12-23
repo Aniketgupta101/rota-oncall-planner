@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Button, Card, CardHeader, Field } from '@/components/ui';
+import { Button, Card, CardHeader, Field, InlineError } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -46,7 +46,7 @@ export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel:
       />
 
       <form
-        className="px-5 py-4"
+        className="px-4 py-4"
         onSubmit={(e) => {
           e.preventDefault();
           create.mutate({
@@ -60,55 +60,64 @@ export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel:
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name">
-            <input
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              autoFocus
-            />
+            {(field) => (
+              <input
+                {...field}
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                autoFocus
+              />
+            )}
           </Field>
 
           <Field label="Email" hint="They sign up with this address to see their shifts.">
-            <input
-              className="input"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+            {(field) => (
+              <input
+                {...field}
+                className="input"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            )}
           </Field>
 
           <Field label="Based in" hint="Sets their weekend, night hours and public holidays.">
-            <select className="input" value={place} onChange={(e) => setPlace(e.target.value)}>
-              {places.map((p) => (
-                <option key={p.label} value={p.label}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
+            {(field) => (
+              <select
+                {...field}
+                className="input select"
+                value={place}
+                onChange={(e) => setPlace(e.target.value)}
+              >
+                {places.map((p) => (
+                  <option key={p.label} value={p.label}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            )}
           </Field>
 
           <Field label="Role" hint="Only a lead can manage the team and generate rotas.">
-            <select
-              className="input"
-              value={role}
-              onChange={(e) => setRole(e.target.value as 'lead' | 'engineer')}
-            >
-              <option value="engineer">Engineer</option>
-              <option value="lead">Lead</option>
-            </select>
+            {(field) => (
+              <select
+                {...field}
+                className="input select"
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'lead' | 'engineer')}
+              >
+                <option value="engineer">Engineer</option>
+                <option value="lead">Lead</option>
+              </select>
+            )}
           </Field>
         </div>
 
-        {create.error ? (
-          <p
-            role="alert"
-            className="mt-4 rounded-[2px] border-l-2 border-danger bg-surface px-3 py-2 text-[13px] text-danger"
-          >
-            {create.error.message}
-          </p>
-        ) : null}
+        {create.error ? <InlineError message={create.error.message} className="mt-4" /> : null}
 
         <div className="mt-5 flex items-center gap-2">
           <Button type="submit" variant="primary" disabled={create.isPending}>
@@ -117,7 +126,7 @@ export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel:
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancel
           </Button>
-          <p className="ml-auto text-[12px] text-ink-faint">
+          <p className="ml-auto text-xs text-ink-faint">
             {selected.timezone} · {selected.country}
           </p>
         </div>

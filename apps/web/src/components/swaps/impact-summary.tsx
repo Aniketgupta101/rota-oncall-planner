@@ -27,16 +27,16 @@ export function ImpactSummary({
 }) {
   if (pending) {
     return (
-      <div className="rounded-[2px] border border-line bg-sunken px-3.5 py-3">
-        <p className="text-[13px] text-ink-muted">Checking what this would do</p>
+      <div className="rounded-[var(--radius-sm)] border border-line bg-sunken px-3.5 py-3">
+        <p className="text-sm text-ink-muted">Checking what this would do</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-[2px] border-l-2 border-danger bg-surface px-3.5 py-3">
-        <p className="text-[13px] text-danger">{error}</p>
+      <div className="rounded-[var(--radius-sm)] border-l-2 border-danger bg-surface px-3.5 py-3">
+        <p className="text-sm text-danger">{error}</p>
       </div>
     );
   }
@@ -51,7 +51,7 @@ export function ImpactSummary({
         : `Makes the month less even (${impact.before.spreadScore} → ${impact.after.spreadScore}).`;
 
   return (
-    <div className="rounded-[2px] border border-line bg-sunken px-3.5 py-3">
+    <div className="rounded-[var(--radius-sm)] border border-line bg-sunken px-3.5 py-3">
       <div className="flex items-center gap-2">
         {impact.allowed ? (
           <Badge tone="accent">Allowed</Badge>
@@ -61,12 +61,12 @@ export function ImpactSummary({
         {impact.coverageChange > 0 ? <Badge tone="danger">Leaves a gap</Badge> : null}
       </div>
 
-      <p className="mt-2 text-[13px] text-ink-muted">{fairness}</p>
+      <p className="mt-2 text-sm text-ink-muted">{fairness}</p>
 
       {impact.violations.length > 0 ? (
         <ul className="mt-2 space-y-1">
           {impact.violations.map((v, i) => (
-            <li key={`${v.memberName}-${i}`} className="text-[13px] text-danger">
+            <li key={`${v.memberName}-${i}`} className="text-sm text-danger">
               {v.memberName}: {v.rule}
             </li>
           ))}

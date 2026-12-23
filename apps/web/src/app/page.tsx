@@ -3,18 +3,19 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { AuthGate } from '@/components/auth-gate';
-import { PageHeading } from '@/components/app-shell';
-import { MonthPicker, useSelectedMonth } from '@/components/month-picker';
-import { HolidayCoverageNotice } from '@/components/holiday-coverage-notice';
+import { AuthGate } from '@/components/layout/auth-gate';
+import { PageHeader } from '@/components/layout';
+import { MonthPicker, useSelectedMonth } from '@/components/rota/month-picker';
+import { HolidayCoverageNotice } from '@/components/holidays/coverage-notice';
+import { LoadList, type LoadRow } from '@/components/dashboard/load-list';
 import {
-  Badge,
   Card,
   CardHeader,
   EmptyState,
   ErrorState,
   SkeletonRows,
   Stat,
+  StatGrid,
   Button,
 } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
@@ -51,17 +52,17 @@ function Dashboard() {
 
   return (
     <>
-      <PageHeading
+      <PageHeader
         title={monthLabel(year, month)}
         description={
           stored
-            ? `Generated ${new Date(stored.month.generatedAt ?? Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.`
+            ? `Generated ${generatedOn(stored.month.generatedAt)}.`
             : 'This month has not been generated yet.'
         }
         action={
-          <div className="flex items-center gap-3">
+          <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-3">
             <MonthPicker year={year} month={month} />
-            <Link href={{ pathname: '/rota', query: { year, month } }}>
+            <Link href={{ pathname: '/rota', query: { year, month } }} className="shrink-0">
               <Button variant={stored ? 'primary' : 'secondary'}>
                 {stored ? 'Open rota' : 'Set up rota'}
               </Button>
@@ -101,8 +102,8 @@ function Dashboard() {
           />
         </Card>
       ) : (
-        <div className="space-y-5">
-          <Card className="grid grid-cols-2 divide-x divide-line md:grid-cols-4">
+        <div className="space-y-4 sm:space-y-5">
+          <StatGrid>
             <Stat label="Shifts" value={shifts.length} detail={`${assigned.length} assigned`} />
             <Stat
               label="Uncovered"
@@ -113,16 +114,16 @@ function Dashboard() {
             <Stat
               label="Fairness spread"
               value={spread ?? 'n/a'}
-              tone={spread !== null && spread > 6 ? 'flag' : 'accent'}
+              tone={spread !== null && spread > 6 ? 'holiday' : 'accent'}
               detail="Lower is fairer"
             />
             <Stat
               label="On a holiday"
               value={holidayShifts}
-              tone={holidayShifts > 0 ? 'flag' : 'neutral'}
+              tone={holidayShifts > 0 ? 'holiday' : 'neutral'}
               detail={holidayShifts > 0 ? 'Review before publishing' : 'None'}
             />
-          </Card>
+          </StatGrid>
 
           {coverage.data ? <HolidayCoverageNotice coverage={coverage.data} /> : null}
 
@@ -142,42 +143,18 @@ function Dashboard() {
                 description="No shift in this month has an assignee."
               />
             ) : (
-              <table className="w-full text-[13px]">
-                <thead>
-                  <tr className="border-b border-line text-left text-[12px] text-ink-muted">
-                    <th className="px-5 py-2 font-medium">Member</th>
-                    <th className="px-3 py-2 text-right font-medium">Shifts</th>
-                    <th className="px-3 py-2 text-right font-medium">Weekend</th>
-                    <th className="px-3 py-2 text-right font-medium">Night</th>
-                    <th className="px-5 py-2 text-right font-medium">Holiday</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {load.map((row) => (
-                    <tr key={row.memberId}>
-                      <td className="px-5 py-2.5 font-medium text-ink">{row.memberName}</td>
-                      <td className="px-3 py-2.5 text-right tabular">{row.shifts}</td>
-                      <td className="px-3 py-2.5 text-right tabular text-ink-muted">
-                        {row.weekend}
-                      </td>
-                      <td className="px-3 py-2.5 text-right tabular text-ink-muted">{row.night}</td>
-                      <td className="px-5 py-2.5 text-right">
-                        {row.holiday > 0 ? (
-                          <Badge tone="holiday">{row.holiday}</Badge>
-                        ) : (
-                          <span className="tabular text-ink-faint">0</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <LoadList rows={load} />
             )}
           </Card>
         </div>
       )}
     </>
   );
+}
+
+function generatedOn(iso: string | null | undefined): string {
+  const at = iso ? new Date(iso) : new Date();
+  return at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 type Shift = {
@@ -188,18 +165,8 @@ type Shift = {
   isHolidayForAssignee: boolean;
 };
 
-function buildLoad(shifts: Shift[]) {
-  const rows = new Map<
-    string,
-    {
-      memberId: string;
-      memberName: string;
-      shifts: number;
-      weekend: number;
-      night: number;
-      holiday: number;
-    }
-  >();
+function buildLoad(shifts: Shift[]): LoadRow[] {
+  const rows = new Map<string, LoadRow>();
 
   for (const s of shifts) {
     if (!s.memberId) continue;

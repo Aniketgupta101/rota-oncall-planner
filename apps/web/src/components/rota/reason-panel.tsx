@@ -1,8 +1,8 @@
 'use client';
 
-import { Badge, Card, CardHeader } from '@/components/ui';
+import { Badge, Button, Card, CardHeader } from '@/components/ui';
 import { dateOnly, timeOnly, zoneLabel } from '@/lib/format';
-import type { Shift } from './shift-row';
+import type { Shift } from '@/components/rota/shift-row';
 
 export type SelectedShift = Shift & {
   reason: {
@@ -32,15 +32,18 @@ const costLabels: Record<string, string> = {
 export function ReasonPanel({
   shift,
   viewerZone,
+  onClose,
 }: {
   shift: SelectedShift | null;
   viewerZone: string;
+  /** Given only where the panel appears inline, which is the phone layout. */
+  onClose?: () => void;
 }) {
   if (!shift) {
     return (
       <Card>
         <CardHeader title="Why this person" />
-        <p className="px-5 py-8 text-center text-[13px] text-ink-muted">
+        <p className="px-4 py-10 text-center text-sm text-ink-muted">
           Select a shift to see who was considered and why it went to them.
         </p>
       </Card>
@@ -59,42 +62,47 @@ export function ReasonPanel({
       <CardHeader
         title="Why this person"
         description={`${dateOnly(iso, viewerZone)}, ${timeOnly(iso, viewerZone)} ${zoneLabel(iso, viewerZone)}`}
+        action={
+          onClose ? (
+            <Button size="sm" variant="ghost" onClick={onClose} aria-label="Close">
+              Close
+            </Button>
+          ) : undefined
+        }
       />
 
-      <div className="space-y-4 px-5 py-4">
-        <p className="text-[13px] leading-relaxed text-ink">{shift.reason.summary}</p>
+      <div className="space-y-4 px-4 py-4">
+        <p className="text-sm leading-relaxed text-ink">{shift.reason.summary}</p>
 
         {breakdown ? (
           <div>
-            <p className="field-label">Cost that decided it</p>
+            <p className="eyebrow mb-1.5">Cost that decided it</p>
             <dl className="space-y-1">
               {Object.entries(breakdown)
                 .filter(([key]) => key !== 'total')
                 .map(([key, value]) => (
-                  <div key={key} className="flex justify-between text-[12px]">
+                  <div key={key} className="flex justify-between text-xs">
                     <dt className="text-ink-muted">{costLabels[key] ?? key}</dt>
                     <dd className="tabular text-ink">{value}</dd>
                   </div>
                 ))}
-              <div className="flex justify-between border-t border-line pt-1 text-[12px] font-medium">
+              <div className="flex justify-between border-t border-line pt-1 text-xs font-medium">
                 <dt className="text-ink">Total</dt>
                 <dd className="tabular text-ink">{breakdown.total}</dd>
               </div>
             </dl>
-            <p className="mt-1.5 text-[11px] text-ink-faint">
-              Lower wins. Ties break on member id.
-            </p>
+            <p className="mt-1.5 text-micro text-ink-faint">Lower wins. Ties break on member id.</p>
           </div>
         ) : null}
 
         {available.length > 0 ? (
           <div>
-            <p className="field-label">Also available</p>
+            <p className="eyebrow mb-1.5">Also available</p>
             <ul className="space-y-1">
               {available
                 .filter((c) => c.memberId !== shift.memberId)
                 .map((c) => (
-                  <li key={c.memberId} className="flex justify-between text-[12px]">
+                  <li key={c.memberId} className="flex justify-between text-xs">
                     <span className="text-ink-muted">{c.memberName}</span>
                     <span className="tabular text-ink-faint">{c.cost}</span>
                   </li>
@@ -105,10 +113,10 @@ export function ReasonPanel({
 
         {blocked.length > 0 ? (
           <div>
-            <p className="field-label">Ruled out</p>
+            <p className="eyebrow mb-1.5">Ruled out</p>
             <ul className="space-y-1.5">
               {blocked.map((c) => (
-                <li key={c.memberId} className="text-[12px]">
+                <li key={c.memberId} className="text-xs">
                   <span className="text-ink-muted">{c.memberName}</span>{' '}
                   <span className="text-ink-faint">{c.blockedBy}</span>
                 </li>
@@ -118,12 +126,12 @@ export function ReasonPanel({
         ) : null}
 
         {shift.isHolidayForAssignee ? (
-          <p className="rounded-[2px] border border-holiday bg-surface px-3 py-2 text-[12px] text-holiday">
-            <Badge tone="holiday">Review</Badge>{' '}
-            <span className="ml-1">
+          <div className="rounded-[var(--radius-sm)] border-l-2 border-holiday bg-sunken px-3 py-2.5">
+            <Badge tone="holiday">Review</Badge>
+            <p className="mt-1.5 text-xs leading-relaxed text-holiday">
               This person is on a public holiday. Nobody else could cover the slot.
-            </span>
-          </p>
+            </p>
+          </div>
         ) : null}
       </div>
     </Card>

@@ -1,9 +1,10 @@
 'use client';
 
+import { motion } from 'motion/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@rota/api/router';
-import { Badge, Button, Card, CardHeader, EmptyState } from '@/components/ui';
+import { Badge, Button, Card, CardHeader, EmptyState, InlineError } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
 import { dateOnly, timeOnly, zoneLabel } from '@/lib/format';
 
@@ -56,48 +57,51 @@ export function RequestList({
     <Card>
       <CardHeader title={title} description={description} />
 
-      {error ? (
-        <p role="alert" className="border-b border-line px-5 py-2.5 text-[13px] text-danger">
-          {error}
-        </p>
-      ) : null}
+      {error ? <InlineError message={error} className="mx-4 mt-3" /> : null}
 
       {rows.length === 0 ? (
         <EmptyState title={empty.title} description={empty.description} />
       ) : (
         <ul className="divide-y divide-line">
-          {rows.map((row) => {
+          {rows.map((row, index) => {
             const open = row.status === 'requested';
-            const other = row.direction === 'incoming' ? row.requesterName : row.targetName;
+            const incoming = row.direction === 'incoming';
+            const other = incoming ? row.requesterName : row.targetName;
 
             return (
-              <li key={row.id} className="px-5 py-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-ink">
-                      {row.direction === 'incoming'
-                        ? `${other} would like your shift`
-                        : `You asked ${other} for a swap`}
-                    </p>
-                    <p className="mt-1 text-[13px] text-ink-muted tabular">
-                      {row.direction === 'incoming' ? 'They take' : 'You give up'}{' '}
-                      {when(row.myShift, viewerZone)}
-                    </p>
-                    <p className="text-[13px] text-ink-muted tabular">
-                      {row.direction === 'incoming' ? 'You take' : 'You take'}{' '}
-                      {when(row.theirShift, viewerZone)}
-                    </p>
-                    {row.message ? (
-                      <p className="mt-2 text-[13px] text-ink-faint italic">“{row.message}”</p>
-                    ) : null}
-                  </div>
-
-                  <Badge tone={statusTone[row.status] ?? 'neutral'}>{row.status}</Badge>
+              <motion.li
+                key={row.id}
+                className="px-4 py-4"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(index, 8) * 0.02 }}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm font-medium text-ink">
+                    {incoming ? `${other} would like your shift` : `You asked ${other} for a swap`}
+                  </p>
+                  <span className="shrink-0 pt-0.5">
+                    <Badge tone={statusTone[row.status] ?? 'neutral'}>{row.status}</Badge>
+                  </span>
                 </div>
 
+                <dl className="mt-2.5 space-y-1">
+                  <Leg
+                    label={incoming ? 'They take' : 'You give up'}
+                    value={when(row.myShift, viewerZone)}
+                  />
+                  <Leg label="You take" value={when(row.theirShift, viewerZone)} />
+                </dl>
+
+                {row.message ? (
+                  <p className="mt-2.5 border-l-2 border-line pl-2.5 text-sm text-ink-muted italic">
+                    {row.message}
+                  </p>
+                ) : null}
+
                 {open ? (
-                  <div className="mt-3 flex gap-2">
-                    {row.direction === 'incoming' ? (
+                  <div className="mt-3.5 flex flex-wrap gap-2">
+                    {incoming ? (
                       <>
                         <Button
                           size="sm"
@@ -127,11 +131,21 @@ export function RequestList({
                     )}
                   </div>
                 ) : null}
-              </li>
+              </motion.li>
             );
           })}
         </ul>
       )}
     </Card>
+  );
+}
+
+/** Each side of the exchange, with the label narrow enough to leave the date room. */
+function Leg({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+      <dt className="eyebrow w-[68px] shrink-0">{label}</dt>
+      <dd className="tabular min-w-0 text-sm text-ink-muted">{value}</dd>
+    </div>
   );
 }
