@@ -4,39 +4,17 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Button, Card, CardHeader, Field, InlineError } from '@/components/ui';
 import { useTRPC } from '@/lib/trpc';
-
-/**
- * Country and timezone are offered together because picking a country alone is
- * not enough. The US and India both span choices a lead has to make
- * deliberately, and a wrong zone silently moves someone's shifts.
- */
-const places = [
-  { country: 'IN', timezone: 'Asia/Kolkata', label: 'India · Kolkata' },
-  { country: 'AE', timezone: 'Asia/Dubai', label: 'United Arab Emirates · Dubai' },
-  { country: 'SA', timezone: 'Asia/Riyadh', label: 'Saudi Arabia · Riyadh' },
-  { country: 'QA', timezone: 'Asia/Qatar', label: 'Qatar · Doha' },
-  { country: 'KW', timezone: 'Asia/Kuwait', label: 'Kuwait · Kuwait City' },
-  { country: 'BH', timezone: 'Asia/Bahrain', label: 'Bahrain · Manama' },
-  { country: 'OM', timezone: 'Asia/Muscat', label: 'Oman · Muscat' },
-  { country: 'GB', timezone: 'Europe/London', label: 'United Kingdom · London' },
-  { country: 'DE', timezone: 'Europe/Berlin', label: 'Germany · Berlin' },
-  { country: 'NL', timezone: 'Europe/Amsterdam', label: 'Netherlands · Amsterdam' },
-  { country: 'PL', timezone: 'Europe/Warsaw', label: 'Poland · Warsaw' },
-  { country: 'US', timezone: 'America/New_York', label: 'United States · New York' },
-  { country: 'US', timezone: 'America/Chicago', label: 'United States · Chicago' },
-  { country: 'US', timezone: 'America/Denver', label: 'United States · Denver' },
-  { country: 'US', timezone: 'America/Los_Angeles', label: 'United States · Los Angeles' },
-];
+import { firstPlace, places } from '@/lib/places';
 
 export function MemberForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const trpc = useTRPC();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [place, setPlace] = useState(places[0]!.label);
+  const [place, setPlace] = useState(firstPlace.label);
   const [role, setRole] = useState<'lead' | 'engineer'>('engineer');
 
   const create = useMutation(trpc.members.create.mutationOptions({ onSuccess: onDone }));
-  const selected = places.find((p) => p.label === place) ?? places[0]!;
+  const selected = places.find((p) => p.label === place) ?? firstPlace;
 
   return (
     <Card>

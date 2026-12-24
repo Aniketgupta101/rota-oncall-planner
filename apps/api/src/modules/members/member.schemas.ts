@@ -31,6 +31,16 @@ export const createMemberInput = z.object({
   role: z.enum(['lead', 'engineer']).default('engineer'),
 });
 
+/**
+ * Starting a team. The email is not accepted from the client: it is the
+ * caller's own, so the account and the member it creates are the same person.
+ */
+export const bootstrapTeamInput = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(120),
+  countryCode,
+  timezone: ianaTimezone,
+});
+
 export const updateMemberInput = createMemberInput.partial().extend({
   id: z.string().min(1),
   active: z.boolean().optional(),

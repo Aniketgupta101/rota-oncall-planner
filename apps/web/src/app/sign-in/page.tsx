@@ -29,21 +29,27 @@ export default function SignInPage() {
     setError(null);
     setBusy(true);
 
-    const result =
-      mode === 'sign-in'
-        ? await signIn.email({ email, password })
-        : await signUp.email({ name, email, password });
+    try {
+      const result =
+        mode === 'sign-in'
+          ? await signIn.email({ email, password })
+          : await signUp.email({ name, email, password });
 
-    setBusy(false);
+      if (result.error) {
+        setError(result.error.message ?? 'That did not work. Check your details and try again.');
+        return;
+      }
 
-    if (result.error) {
-      setError(result.error.message ?? 'That did not work. Check your details and try again.');
-      return;
+      // Full navigation ensures AuthGate reads the freshly set session cookie
+      // rather than racing Better Auth's in-memory session signal.
+      window.location.assign('/');
+    } catch {
+      // A refused or unreachable API rejects rather than returning an error,
+      // and without this the button sticks on "Signing in" with nothing said.
+      setError('Could not reach the server. Check your connection and try again.');
+    } finally {
+      setBusy(false);
     }
-
-    // Full navigation ensures AuthGate reads the freshly set session cookie
-    // rather than racing Better Auth's in-memory session signal.
-    window.location.assign('/');
   }
 
   return (
@@ -63,7 +69,7 @@ export default function SignInPage() {
           <p className="mt-0.5 mb-5 text-sm text-ink-muted">
             {mode === 'sign-in'
               ? 'Use the email address your lead added to the team.'
-              : 'Use the email address your lead added, so your shifts are linked to you.'}
+              : 'If your lead has already added you, sign up with that address and your shifts link to you automatically.'}
           </p>
 
           <form onSubmit={submit} className="space-y-4">

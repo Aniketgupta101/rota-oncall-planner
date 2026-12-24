@@ -30,7 +30,9 @@ export default function MyShiftsScreen() {
 
       {me.data && !me.data.memberId ? (
         <View style={styles.notice}>
-          <ErrorNote message="This account is not linked to a team member yet. Ask your lead to add you with this email address." />
+          <ErrorNote
+            message={`You are signed in, but not on a rota. Ask your lead to add you on the Team page with this address: ${me.data.email}`}
+          />
         </View>
       ) : null}
 
