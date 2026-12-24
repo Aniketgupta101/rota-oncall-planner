@@ -17,6 +17,7 @@ when the other engineer accepts.
 | API (Bun + Hono + tRPC) | Working — generate, swaps, members, holiday coverage                            |
 | Persistence             | Working — Drizzle; PGlite locally, Neon in production, same migrations          |
 | Auth                    | Working — Better Auth email/password; role read from the database every request |
+| First run               | Working — the first person to sign up starts the team and becomes its lead      |
 | Web app                 | Working — 7 routes; rota, team, holidays, swaps                                 |
 | Mobile app              | Working, Expo Router: sign in, my shifts, team rota, swaps                      |
 | Deployment              | Live — Web on Vercel, API on Railway, DB on Neon (`eas.json` ready for APK)     |
@@ -26,7 +27,7 @@ when the other engineer accepts.
 `lead@rota.demo` (lead) or `priya@rota.demo` (engineer), password
 `RotaDemo!2026`.
 
-117 tests pass, including 12 invariants over 400 randomised teams and months and
+129 tests pass, including 12 invariants over 400 randomised teams and months and
 HTTP tests that drive the real server against a real database. The suite was run
 15 consecutive times with no failures.
 
