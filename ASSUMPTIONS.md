@@ -70,6 +70,8 @@ Night-capable members end up with slightly **fewer total shifts** than members w
 - **Database:** Neon free Postgres (provisioned via Vercel Marketplace). Limits: an idle compute suspends (scale-to-zero) and the first query afterwards wakes it (~1–2 seconds), and free tier caps monthly compute hours (~100 CU-hours) and storage.
 - **Cross-site cookies & CORS:** Because web (`vercel.app`) and API (`up.railway.app`) sit on different origins in production, `NODE_ENV=production` switches Better Auth session cookies to `SameSite=None; Secure; HttpOnly`, and `WEB_ORIGIN` is restricted to `https://rota-oncall-web.vercel.app`.
 - **Migrations & seed:** Migrations run automatically at API boot; the 8-member demo team (`seed.ts`) was seeded into Neon.
+- **Deploying the API.** Railway is not connected to the repository; the service is deployed from the command line with `railway up` (Dockerfile `apps/api/Dockerfile`, health check `/health`). Pushing to GitHub redeploys the **web** automatically on Vercel but does **not** redeploy the API — run `railway up` from the repo root for that.
+- **Rate limiting.** Better Auth throttles repeated sign-in attempts and answers `429`. Expect it when scripting against the API; it is not a failure of sign-in.
 - **Test accounts:** **lead@rota.demo** (lead, Maya Fernandes) and **priya@rota.demo** (engineer, Priya Nair) — password **RotaDemo!2026** (or create an account for any seeded engineer email via `/sign-in` on the web to auto-link).
 - **Mobile:** Built with Expo Router (`apps/mobile`). `apps/mobile/.env` and `apps/mobile/eas.json` point `EXPO_PUBLIC_API_URL` at `https://rota-api-production-a36e3d07.up.railway.app`. Sign in with **priya@rota.demo** / **RotaDemo!2026**.
 

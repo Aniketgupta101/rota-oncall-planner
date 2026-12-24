@@ -24,8 +24,11 @@ when the other engineer accepts.
 
 **Live:** web <https://rota-oncall-web.vercel.app> · API
 <https://rota-api-production-a36e3d07.up.railway.app/health>. Sign in as
-`lead@rota.demo` (lead) or `priya@rota.demo` (engineer), password
-`RotaDemo!2026`.
+`lead@rota.demo` (lead), `priya@rota.demo` or `omar@rota.demo` (engineers),
+password `RotaDemo!2026`. December 2026, January 2027 and February 2027 are
+generated, and January holds one accepted swap between Priya and Omar. Signing
+up with any other seeded address (for example `lena@rota.demo`) creates that
+engineer's account and links it to their shifts.
 
 129 tests pass, including 12 invariants over 400 randomised teams and months and
 HTTP tests that drive the real server against a real database. The suite was run
